@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#123c38" />
     <meta name="referrer" content="no-referrer" />
     <title>Matavun · Hišni obračuni</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Matavun" />
     <style>
       * {
         box-sizing: border-box;
@@ -2002,6 +2007,14 @@
         }
       });
       render();
+    </script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(error =>
+            console.warn("Matavun: namestitev ni na voljo.", error));
+        });
+      }
     </script>
   </body>
 </html>
