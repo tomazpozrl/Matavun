@@ -1,0 +1,2007 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123c38" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Matavun · Hišni obračuni</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #163732;
+        background: #f3f6f3;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        --green: #006b56;
+        --p: #087c68;
+        --s: #e4a247;
+        --muted: #57726b;
+        --line: #dfe8e3;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        min-height: 43px;
+        border: 1px solid #d5e0dc;
+        border-radius: 10px;
+        background: white;
+        padding: 9px 14px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        font-weight: 600;
+      }
+      button:hover {
+        filter: brightness(0.95);
+      }
+      :focus-visible {
+        outline: 3px solid #4bb7ac;
+      }
+      button.primary {
+        background: var(--green);
+        color: white;
+        border-color: transparent;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      header {
+        background: #123c38;
+        color: white;
+      }
+      header > div,
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 0 28px;
+      }
+      header > div,
+      .row,
+      nav,
+      .brand,
+      .legend,
+      .period,
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header > div {
+        min-height: 76px;
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 23px;
+        font-weight: 720;
+        letter-spacing: -0.7px;
+      }
+      nav button,
+      header button {
+        background: transparent;
+        color: #c6ddd6;
+        border: 0;
+        padding: 9px 11px;
+        font-size: 14px;
+      }
+      nav button.active,
+      header button.active {
+        background: #ffffff20;
+        color: white;
+      }
+      nav {
+        gap: 4px;
+      }
+      header button:hover {
+        background: #ffffff12;
+      }
+      .row {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      .tabs,
+      .legend {
+        flex-wrap: wrap;
+      }
+      .legend {
+        font-size: 13px;
+        color: var(--muted);
+        gap: 17px;
+      }
+      .dot:before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: var(--p);
+        border-radius: 3px;
+        margin-right: 6px;
+      }
+      .second:before {
+        background: var(--s);
+      }
+      main {
+        padding-top: 22px;
+        padding-bottom: 75px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 32px);
+        line-height: 1.2;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.4px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      small,
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      a {
+        color: var(--green);
+        font-weight: 600;
+      }
+      .notice {
+        background: #fff1d2;
+        color: #714c14;
+        padding: 12px 16px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+      .notice button {
+        min-height: 34px;
+        padding: 5px 10px;
+        border-color: #e8cf99;
+        background: #fffcf5;
+      }
+      .title {
+        margin: 22px 0;
+      }
+      .period {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: white;
+        gap: 0;
+        max-width: 100%;
+      }
+      .period button {
+        border: 0;
+        font-size: 21px;
+        padding: 4px 14px;
+      }
+      .period input {
+        font-weight: 600;
+        border: 0;
+        text-align: center;
+        padding: 5px;
+        max-width: 174px;
+      }
+      .grid,
+      .cards,
+      .fields {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 18px;
+        margin: 18px 0;
+        align-items: start;
+      }
+      .cards {
+        grid-template-columns: 1.2fr 1fr 1fr;
+        align-items: stretch;
+      }
+      .fields {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 16px;
+      }
+      .box {
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 22px;
+        border-radius: 18px;
+        min-width: 0;
+        box-shadow: 0 3px 8px #12433104;
+      }
+      .grid > .box {
+        height: 100%;
+      }
+      .hero {
+        background: #105347;
+        color: white;
+        border: 0;
+      }
+      .hero small {
+        color: #c1e1d5;
+      }
+      .big {
+        font-size: clamp(23px, 3.2vw, 36px);
+        font-weight: 690;
+        letter-spacing: -1px;
+        margin: 6px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .share {
+        display: flex;
+        border-radius: 20px;
+        overflow: hidden;
+        height: 8px;
+        margin: 17px 0 8px;
+        background: #ebf0ec;
+      }
+      .share div,
+      .bar div {
+        background: var(--p);
+      }
+      .share div + div,
+      .bar div + div {
+        background: var(--s);
+      }
+      .hero .share div:first-child {
+        background: #60ddbd;
+      }
+      .chart {
+        display: flex;
+        gap: 7px;
+        align-items: end;
+        height: 200px;
+        margin: 25px 0 14px;
+        background: repeating-linear-gradient(
+          to top,
+          #eaf0ee 0 1px,
+          transparent 1px 25%
+        );
+      }
+      .bar {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: flex-start;
+        align-items: center;
+      }
+      .bar div {
+        width: 70%;
+        max-width: 36px;
+      }
+      .bar div + div {
+        border-radius: 5px 5px 0 0;
+      }
+      .bar span {
+        position: absolute;
+        top: 102%;
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .bar:hover {
+        background: #08382f0c;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid #ecf1ee;
+        padding: 13px 5px;
+        white-space: nowrap;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      th {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      tfoot td {
+        font-weight: 700;
+        border-top: 1px solid var(--line);
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      label small {
+        font-weight: 400;
+      }
+      input,
+      select {
+        font-weight: 450;
+      }
+      input:invalid {
+        outline: 1px solid #b94124;
+      }
+      .error {
+        background: #ffebe5;
+        color: #8f2f17;
+        padding: 12px;
+        border-radius: 10px;
+        margin: 10px 0;
+      }
+      details {
+        margin-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--green);
+      }
+      section + section {
+        margin-top: 16px;
+      }
+      .link {
+        border: 0;
+        padding: 0;
+        color: var(--green);
+        min-height: 30px;
+      }
+      .status {
+        border: 0;
+        color: var(--muted);
+        font-size: 13px;
+        background: transparent;
+        padding: 3px 0;
+        min-height: 30px;
+      }
+      .status:before {
+        content: "●";
+        color: var(--s);
+        margin-right: 6px;
+      }
+      .ok:before {
+        color: var(--green);
+      }
+      #toast {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #143c37;
+        color: white;
+        padding: 14px 20px;
+        max-width: 94%;
+        width: max-content;
+        border-radius: 12px;
+        z-index: 5;
+      }
+      .print {
+        display: none;
+      }
+      .meter {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .meter label {
+        font-size: 12px;
+      }
+      code {
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      li {
+        margin: 8px 0;
+      }
+      @media (max-width: 850px) {
+        header > div {
+          flex-wrap: wrap;
+          gap: 2px;
+          padding: 10px 15px 0;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        nav {
+          order: 3;
+          flex: 0 0 100%;
+          overflow: auto;
+          justify-content: space-between;
+          padding: 5px 0 9px;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 5px 7px;
+          min-height: 36px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .grid > .box {
+          height: auto;
+        }
+        main {
+          padding: 10px 14px 65px;
+        }
+        .box {
+          padding: 16px;
+        }
+        .cards,
+        .grid {
+          gap: 10px;
+        }
+        .meter {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .meter > div:first-child {
+          grid-column: 1/-1;
+        }
+        .meter input {
+          width: 100%;
+          padding: 7px;
+        }
+        .title {
+          margin: 14px 0;
+        }
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .hero {
+          grid-column: 1/-1;
+        }
+        .notice {
+          margin: 4px 0 12px;
+        }
+        .chart {
+          height: 160px;
+          gap: 2px;
+        }
+        .fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .fields label {
+          justify-content: end;
+        }
+        .fields input {
+          width: 100%;
+        }
+        td,
+        th {
+          font-size: 12px;
+          padding: 12px 3px;
+        }
+        .big {
+          font-size: 23px;
+        }
+        .hero .big {
+          font-size: 32px;
+        }
+        .period input {
+          max-width: 153px;
+        }
+        .period button {
+          padding: 5px 10px;
+        }
+        .tabs {
+          gap: 7px;
+        }
+        .tabs button {
+          padding: 8px 10px;
+          font-size: 14px;
+        }
+        .bar span {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 390px) {
+        .box {
+          padding: 12px;
+        }
+        nav button {
+          font-size: 12px;
+          padding: 6px 4px;
+        }
+        .big {
+          font-size: 20px;
+        }
+      }
+      @media print {
+        header,
+        button,
+        .notice,
+        .period,
+        #toast,
+        .noprint {
+          display: none !important;
+        }
+        .print {
+          display: block;
+        }
+        .grid {
+          display: block;
+        }
+        .box {
+          break-inside: avoid;
+          box-shadow: none;
+          margin: 10px 0;
+          color: black;
+          background: white;
+        }
+        main {
+          padding: 0;
+        }
+        .hero small {
+          color: black;
+        }
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="#92e8ca"
+            stroke-width="2.6"
+            stroke-linejoin="round"
+          >
+            <path d="M3 14 16 3 29 14V28H3Z" />
+            <path d="M10 28V16l6 6 6-6v12" /></svg
+          >Matavun
+        </div>
+        <nav></nav>
+        <button id="backup">Varnostne kopije</button>
+      </div>
+    </header>
+    <main>
+      <div id="notice"></div>
+      <div class="row">
+        <button id="status" class="status"></button
+        ><span class="hint" id="save"></span>
+      </div>
+      <div id="app"></div>
+    </main>
+    <div hidden role="status" id="toast"></div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const storeKey = "matavun.obracun.1";
+      const tabs = [
+        "Pregled",
+        "Števci",
+        "Računi",
+        "Delitev",
+        "Trendi",
+        "Arhiv",
+      ];
+      const meters = [
+        "Elektrika VT",
+        "Elektrika MT",
+        "Garaža / TČ",
+        "Elektrika A",
+        "Voda A",
+        "Topla voda A",
+        "Topla voda B",
+        "Ogrevanje A",
+        "Ogrevanje B",
+      ];
+      const service = ["Elektrika", "Vodovod", "Odvoz smeti", "Telemach"];
+      const defaults = {
+        fixed: 25,
+        hot: 37.5,
+        heat: 37.5,
+        vatLow: 9.5,
+        vatHigh: 22,
+        vatUse: 22,
+        low: 0,
+        waterShare: 33.333333,
+        personsP: 1,
+        personsS: 2,
+        extra: 0,
+        extraP: 0,
+      };
+      const monthShort =
+        "jan feb mar apr maj jun jul avg sep okt nov dec".split(" ");
+      const esc = (t) =>
+        String(t ?? "").replace(
+          /[<>"'&]/g,
+          (s) =>
+            ({
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+              "&": "&amp;",
+            })[s],
+        );
+      const fmt = (n, min = 0, max = 3) =>
+        Number.isFinite(n)
+          ? n.toLocaleString("sl-SI", {
+              minimumFractionDigits: min,
+              maximumFractionDigits: max,
+            })
+          : "—";
+      const money = (n) =>
+        Number.isFinite(n) ? fmt(n / 100, 2, 2) + " €" : "—";
+      const cents = (n) => Math.round(n * 100 + 1e-8);
+      const pad = (n) => String(n).padStart(2, "0");
+      const today = new Date();
+      const now = today.getFullYear() + "-" + pad(today.getMonth() + 1);
+      function shift(k, d) {
+        const [y, m] = k.split("-").map(Number);
+        let date = new Date(y, m - 1 + d, 1);
+        return date.getFullYear() + "-" + pad(date.getMonth() + 1);
+      }
+      function month(k) {
+        let s = new Date(k + "-01T12:00:00").toLocaleDateString("sl-SI", {
+          month: "long",
+          year: "numeric",
+        });
+        return s[0].toUpperCase() + s.slice(1);
+      }
+      const validKey = (k) => /^\d{4}-(0[1-9]|1[012])$/.test(k);
+      const num = (x) =>
+        x == null || String(x).trim() === ""
+          ? NaN
+          : Number(String(x).trim().replace(",", "."));
+      const valid = (n) => Number.isFinite(n) && n >= 0 && n <= 1e9;
+      const unit = (i) => (i >= 4 && i <= 6 ? "m³" : "kWh");
+      function compute(d, prior) {
+        const r = {
+          date: d.date,
+          errors: [],
+          warnings: [],
+          usage: [],
+          readings: [],
+          paid: valid(num(d.paid)) ? num(d.paid) : null,
+        };
+        const err = (s) => r.errors.push(s);
+        const n = (id) => num(d[id]);
+        if (
+          !/^\d{4}-\d\d-\d\d$/.test(d.date || "") ||
+          !Number.isFinite(Date.parse(d.date))
+        )
+          err("Izberi datum končnega odčitka.");
+        else if (prior?.date && d.date <= prior.date)
+          err("Datum mora biti po prejšnjem odčitku.");
+        for (let i = 0; i < 9; i++) {
+          let end = n("r" + i),
+            start = num(prior?.readings?.[i] ?? d["start" + i]),
+            manual = d["override" + i];
+          r.readings.push(end);
+          let u =
+            manual != null && manual !== ""
+              ? num(manual)
+              : valid(start)
+                ? Math.round((end - start) * 1e6) / 1e6
+                : NaN;
+          r.usage.push(u);
+          if (!valid(end) || !valid(u))
+            err(meters[i] + ": dopolni stanji ali vnesi popravek porabe.");
+        }
+        const [fixed, hot, heat] = ["fixed", "hot", "heat"].map(n);
+        if (
+          ![fixed, hot, heat].every(valid) ||
+          Math.abs(fixed + hot + heat - 100) > 1e-7
+        )
+          err("Deleži TČ morajo skupaj znašati 100 %.");
+        if (r.errors.length) return r;
+        const [vt, mt, pump, own, , a, b, c, h] = r.usage;
+        const total = vt + mt;
+        if (
+          Math.abs(Math.round(total) - total) > 1e-6 ||
+          pump + own > total + 1e-6
+        )
+          err(
+            "Preveri vsoto VT in MT ter oba podštevca. Skupna poraba mora biti v celih kWh.",
+          );
+        if (pump * hot && !(a + b))
+          err("Ni porabe tople vode. Preveri njen delež TČ.");
+        if (pump * heat && !(c + h))
+          err("Ni ogrevanja. Preveri delež ogrevanja TČ.");
+        if (r.errors.length) return r;
+        const amounts = [
+          total - pump,
+          (pump * fixed) / 100,
+          (pump * hot) / 100,
+          (pump * heat) / 100,
+        ];
+        const shares = [
+          own,
+          amounts[1] / 2,
+          (amounts[2] * a) / (a + b || 1),
+          (amounts[3] * c) / (c + h || 1),
+        ];
+        r.parts = shares.map((x, i) => [x, amounts[i] - x]);
+        r.total = Math.round(total);
+        r.pozrl = Math.round(shares.reduce((s, x) => s + x, 0) + 1e-8);
+        const keys =
+          "low high variable vatLow vatHigh vatUse e water wFixed wUsed waterShare waste personsP personsS tel subscription extra extraP".split(
+            " ",
+          );
+        if (!keys.every((k) => valid(n(k))))
+          err("Dopolni vse postavke računov. Za ničelni znesek vpiši 0.");
+        if (
+          ["vatLow", "vatHigh", "vatUse", "waterShare", "extraP"].some(
+            (k) => n(k) > 100,
+          )
+        )
+          err("Odstotki smejo znašati največ 100 %.");
+        const p = n("personsP"),
+          s = n("personsS");
+        if (!(p + s > 0) || ![p, s].every(Number.isInteger))
+          err("Vpiši celo število oseb v obeh gospodinjstvih.");
+        if (!r.total && n("variable") > 0)
+          err("Za variabilni strošek je potrebna poraba.");
+        if (
+          d.paid !== undefined &&
+          d.paid !== "" &&
+          d.paid !== null &&
+          !valid(n("paid"))
+        )
+          err("Preveri nakazilo.");
+        if (r.errors.length) return r;
+        let flat =
+            n("low") * (1 + n("vatLow") / 100) +
+            n("high") * (1 + n("vatHigh") / 100),
+          energy = n("variable") * (1 + n("vatUse") / 100);
+        const bills = [
+          [
+            n("e"),
+            flat + energy,
+            flat / 2 + (energy * r.pozrl) / (r.total || 1),
+          ],
+          [
+            n("water"),
+            n("wFixed") + n("wUsed"),
+            n("wFixed") / 2 + (n("wUsed") * n("waterShare")) / 100,
+          ],
+          [n("waste"), n("waste"), (n("waste") * p) / (p + s)],
+          [
+            n("tel"),
+            n("subscription") + n("extra"),
+            n("subscription") / 2 + (n("extra") * n("extraP")) / 100,
+          ],
+        ];
+        r.services = bills.map(([gross, sum, part], i) => {
+          const diff = cents(gross) - cents(sum);
+          if (diff)
+            (Math.abs(diff) > 1 ? r.errors : r.warnings).push(
+              service[i] + " · razlika do računa " + diff + " centov.",
+            );
+          if (cents(part) > cents(gross))
+            err(service[i] + " · delež presega račun.");
+          return [cents(gross), cents(part), cents(gross) - cents(part)];
+        });
+        if (!r.errors.length)
+          r.cost = [0, 1, 2].map((j) =>
+            r.services.reduce((sum, row) => sum + row[j], 0),
+          );
+        return r;
+      }
+      function demoData() {
+        let rows = {};
+        for (let i = 0; i < 12; i++) {
+          let k = shift(now, i - 12),
+            total = [
+              1460, 1280, 950, 740, 480, 555, 390, 490, 630, 870, 1220, 1520,
+            ][+k.slice(5) - 1];
+          let services = [
+            Math.round(total * 16 + 1800),
+            3150,
+            i % 2 ? 4800 : 0,
+            5490,
+          ].map((x, j) => [
+            x,
+            Math.round(x * [0.41, 0.4, 1 / 3, 0.5][j]),
+            x - Math.round(x * [0.41, 0.4, 1 / 3, 0.5][j]),
+          ]);
+          rows[k] = {
+            total,
+            pozrl: Math.round(total * 0.41),
+            services,
+            cost: [0, 1, 2].map((j) => services.reduce((s, a) => s + a[j], 0)),
+            usage: [
+              Math.round(total * 0.45),
+              total - Math.round(total * 0.45),
+              total - 340,
+              105,
+              4,
+              1,
+              2,
+              6,
+              9,
+            ],
+          };
+        }
+        return { names: ["Stanovanje A", "Stanovanje B"], rows, drafts: {} };
+      }
+      function load() {
+        try {
+          return JSON.parse(localStorage.getItem(storeKey));
+        } catch {
+          return null;
+        }
+      }
+      let db = load(),
+        demo = !db;
+      if (demo) db = demoData();
+      const keys = () =>
+        [
+          ...new Set([...Object.keys(db.rows), ...Object.keys(db.drafts)]),
+        ].sort();
+      let current = keys().at(-1) || now,
+        tab = 0,
+        metric = 0,
+        year = current.slice(0, 4);
+      function draft(k) {
+        if (db.drafts[k]) return db.drafts[k];
+        let prev = Object.keys(db.drafts)
+          .filter((t) => t < k)
+          .sort()
+          .at(-1);
+        let d = { ...defaults };
+        for (let key of Object.keys(defaults))
+          d[key] = db.drafts[prev]?.[key] ?? d[key];
+        return d;
+      }
+      function row(k) {
+        return (
+          db.rows[k] ||
+          (db.drafts[k] ? compute(db.drafts[k], db.rows[shift(k, -1)]) : {})
+        );
+      }
+      let timer;
+      function toast(s) {
+        $("toast").hidden = false;
+        $("toast").textContent = s;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("toast").hidden = true), 4200);
+      }
+      function persist() {
+        if (demo) return;
+        try {
+          const saved = load();
+          if (saved && saved.revision !== db.revision)
+            throw Error(
+              "Podatki so se spremenili v drugem zavihku. Osveži stran.",
+            );
+          const revision = crypto.randomUUID();
+          const changed = new Date().toISOString();
+          localStorage.setItem(
+            storeKey,
+            JSON.stringify({ ...db, revision, changed }),
+          );
+          db.revision = revision;
+          db.changed = changed;
+          updateStatus();
+          scheduleBackup();
+        } catch (e) {
+          $("save").textContent = "Shranjevanje ni uspelo";
+          toast(e.message);
+          return false;
+        }
+        return true;
+      }
+      function go(t, k = current) {
+        if (!validKey(k)) return;
+        tab = t;
+        current = k;
+        year = k.slice(0, 4);
+        render();
+        window.scrollTo(0, 0);
+      }
+      function action(label, t, k = current, cls = "") {
+        return (
+          '<button class="' +
+          cls +
+          '" data-tab="' +
+          t +
+          '" data-k="' +
+          k +
+          '">' +
+          esc(label) +
+          "</button>"
+        );
+      }
+      function names() {
+        return db.names.map(esc);
+      }
+      function legend() {
+        return (
+          '<div class="legend">' +
+          names()
+            .map(
+              (n, i) =>
+                '<span class="dot ' +
+                (i ? "second" : "") +
+                '">' +
+                n +
+                "</span>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function table(headers, lines, foot) {
+        const tr = (cells, tag = "td") =>
+          "<tr>" +
+          cells.map((c) => "<" + tag + ">" + c + "</" + tag + ">").join("") +
+          "</tr>";
+        return (
+          '<div class="scroll"><table><thead>' +
+          tr(headers, "th") +
+          "</thead><tbody>" +
+          lines.map((l) => tr(l)).join("") +
+          "</tbody>" +
+          (foot ? "<tfoot>" + tr(foot) + "</tfoot>" : "") +
+          "</table></div>"
+        );
+      }
+      function costTable(r) {
+        if (!r.cost)
+          return '<p class="hint">Za prikaz zneskov dopolni odčitke in račune.</p>';
+        return table(
+          ["Storitev", ...names(), "Skupaj"],
+          service.map((v, i) => [
+            v,
+            ...[1, 2, 0].map((j) => money(r.services?.[i]?.[j])),
+          ]),
+          ["Skupaj", ...[1, 2, 0].map((j) => money(r.cost[j]))],
+        );
+      }
+      function chart(end, read, unit) {
+        let data = Array.from({ length: 12 }, (_, i) => {
+          let k = shift(end, i - 11);
+          return [k, ...read(row(k), k)];
+        });
+        let max = Math.max(1, ...data.map(([, a, b]) => (a || 0) + (b || 0)));
+        return (
+          '<div class="chart">' +
+          data
+            .map(([k, a, b]) => {
+              let tip =
+                month(k) +
+                " · " +
+                fmt(a == null ? null : a + (b || 0)) +
+                " " +
+                unit;
+              return (
+                '<button class="bar" data-tab="0" data-k="' +
+                k +
+                '" title="' +
+                tip +
+                '" aria-label="' +
+                tip +
+                '"><div style="height:' +
+                ((a || 0) / max) * 100 +
+                '%"></div><div style="height:' +
+                ((b || 0) / max) * 100 +
+                '%"></div><span>' +
+                monthShort[+k.slice(5) - 1] +
+                "</span></button>"
+              );
+            })
+            .join("") +
+          '</div><div style="height:25px"></div>'
+        );
+      }
+      function overview(r) {
+        const old = row(shift(current, -1)).cost?.[0];
+        const compare =
+          old && r.cost
+            ? fmt((r.cost[0] / old - 1) * 100, 1, 1) +
+              " % glede na prejšnji mesec"
+            : "Skupaj za obe gospodinjstvi";
+        const pct = r.cost?.[0] ? (r.cost[1] * 100) / r.cost[0] : 0;
+        let next = shift(current, 1);
+        return (
+          '<div class="cards"><div class="box hero">Stroški hiše<div class="big">' +
+          money(r.cost?.[0]) +
+          "</div><small>" +
+          compare +
+          "</small></div>" +
+          names()
+            .map(
+              (name, i) =>
+                '<div class="box"><span class="dot ' +
+                (i ? "second" : "") +
+                '">' +
+                name +
+                '</span><div class="big">' +
+                money(r.cost?.[i + 1]) +
+                "</div><small>" +
+                (r.cost?.[0]
+                  ? fmt(i ? 100 - pct : pct, 1, 1) + " % vseh stroškov"
+                  : "Delež stroškov") +
+                "</small></div>",
+            )
+            .join("") +
+          "</div>" +
+          '<div class="grid"><div class="box"><div class="row"><h2>Stroški v zadnjih 12 mesecih</h2><small>EUR</small></div>' +
+          legend() +
+          chart(
+            current,
+            (x) => (x.cost ? [x.cost[1] / 100, x.cost[2] / 100] : []),
+            "€",
+          ) +
+          '</div><div class="box"><h2>Razdelitev računov</h2>' +
+          costTable(r) +
+          '<p class="hint">Nakazilo · ' +
+          money(r.paid == null ? null : cents(r.paid)) +
+          "</p></div></div>" +
+          '<section class="box"><div class="row"><h2>Poraba elektrike</h2><b>' +
+          fmt(r.total) +
+          ' kWh</b></div><div class="share"><div style="width:' +
+          (r.total ? (r.pozrl * 100) / r.total : 0) +
+          '%"></div><div style="width:' +
+          (r.total ? ((r.total - r.pozrl) * 100) / r.total : 0) +
+          '%"></div></div><div class="row">' +
+          names()
+            .map(
+              (n, i) =>
+                "<span>" +
+                n +
+                " · <b>" +
+                fmt(i ? r.total - r.pozrl : r.pozrl) +
+                " kWh</b></span>",
+            )
+            .join("") +
+          '</div></section><section class="row noprint"><div class="tabs">' +
+          action("Podrobnosti delitve", 3) +
+          '<button id="print">Natisni / PDF</button></div>' +
+          (!demo
+            ? action(
+                db.rows[current] ? "Odčitki · " + month(next) : "Vnesi odčitke",
+                1,
+                db.rows[current] ? next : current,
+                "primary",
+              )
+            : "") +
+          "</section>"
+        );
+      }
+      function field(id, label, value = draft(current)[id], type = "text") {
+        return (
+          "<label>" +
+          esc(label) +
+          '<input data-field="' +
+          id +
+          '" type="' +
+          type +
+          '" ' +
+          (type === "text" ? 'inputmode="decimal"' : "") +
+          ' value="' +
+          esc(value) +
+          '"></label>'
+        );
+      }
+      function group(title, fields) {
+        return (
+          '<section class="box"><h2>' +
+          title +
+          '</h2><div class="fields">' +
+          Object.entries(fields)
+            .map(([id, title]) => field(id, title))
+            .join("") +
+          "</div></section>"
+        );
+      }
+      function meterName(i) {
+        return meters[i].replace(
+          / [AB]$/,
+          (s) => " · " + db.names[Number(s === " B")],
+        );
+      }
+      function readings(r, locked) {
+        if (locked)
+          return (
+            '<section class="box"><h2>Odčitek · ' +
+            esc(r.date || month(current)) +
+            "</h2>" +
+            table(
+              ["Števec", "Stanje", "Poraba"],
+              meters.map((m, i) => [
+                esc(meterName(i)),
+                fmt(r.readings?.[i]),
+                fmt(r.usage?.[i]) + " " + unit(i),
+              ]),
+            ) +
+            "</section>"
+          );
+        const before = db.rows[shift(current, -1)];
+        return (
+          '<section class="box"><div class="row"><h2>Stanja števcev</h2>' +
+          field("date", "Datum končnega odčitka", draft(current).date, "date") +
+          '</div><p class="hint">Izberi mesec, ki ga zaključuješ. Ob menjavi števca vpiši celotno porabo za ta interval v polje Popravek.</p>' +
+          meters
+            .map(
+              (m, i) =>
+                '<div class="meter"><div><b>' +
+                esc(meterName(i)) +
+                '</b><br><small id="use' +
+                i +
+                '">' +
+                fmt(r.usage?.[i]) +
+                " " +
+                unit(i) +
+                "</small></div>" +
+                (before?.readings?.[i] != null
+                  ? "<div><small>Prej</small><br>" +
+                    fmt(before.readings[i]) +
+                    "</div>"
+                  : field("start" + i, "Prej")) +
+                field("r" + i, "Novo") +
+                field("override" + i, "Popravek") +
+                "</div>",
+            )
+            .join("") +
+          '</section><section class="row">' +
+          action("Nadaljuj na račune →", 2, current, "primary") +
+          "</section>"
+        );
+      }
+      function bills(r, locked) {
+        if (locked)
+          return '<section class="box">' + costTable(r) + "</section>";
+        return (
+          group("Elektrika · Gen-I", {
+            e: "Račun z DDV (€)",
+            low: "Fiksno brez DDV · nižja (€)",
+            high: "Fiksno brez DDV · višja (€)",
+            variable: "Po porabi brez DDV (€)",
+            vatLow: "Nižja stopnja (%)",
+            vatHigh: "Višja stopnja (%)",
+            vatUse: "DDV pri porabi (%)",
+          }) +
+          group("Vodovod", {
+            water: "Račun (€)",
+            wFixed: "Fiksno (€)",
+            wUsed: "Po porabi (€)",
+            waterShare: "Delež porabe · " + db.names[0] + " (%)",
+          }) +
+          group("Odvoz smeti", {
+            waste: "Račun (€)",
+            personsP: "Število oseb · " + db.names[0],
+            personsS: "Število oseb · " + db.names[1],
+          }) +
+          group("Telemach", {
+            tel: "Račun (€)",
+            subscription: "Naročnina (€)",
+            extra: "Dodatna poraba (€)",
+            extraP: "Delež dodatne porabe · " + db.names[0] + " (%)",
+          }) +
+          '<section class="row">' +
+          action("Preveri delitev →", 3, current, "primary") +
+          "</section>"
+        );
+      }
+      function allocation(r) {
+        const errors = r.errors || [];
+        return (
+          (errors.length
+            ? '<div class="error">' + errors.map(esc).join("<br>") + "</div>"
+            : "") +
+          (r.warnings?.length
+            ? '<div class="notice">' +
+              r.warnings.map(esc).join("<br>") +
+              "</div>"
+            : "") +
+          '<div class="grid"><div class="box"><h2>Delitev elektrike · kWh</h2>' +
+          table(
+            ["Postavka", ...names()],
+            ["Ostalo", "TČ · fiksno", "TČ · topla voda", "TČ · ogrevanje"].map(
+              (v, i) => [v, ...[0, 1].map((j) => fmt(r.parts?.[i]?.[j], 2, 2))],
+            ),
+            ["Skupaj", fmt(r.pozrl), fmt(r.total - r.pozrl)],
+          ) +
+          '</div><div class="box"><h2>Obračun</h2>' +
+          costTable(r) +
+          "</div></div>" +
+          (!db.rows[current]
+            ? '<button class="primary" id="close" ' +
+              (errors.length || !r.cost ? "disabled" : "") +
+              ">Potrdi obračun</button>"
+            : "")
+        );
+      }
+      function trends() {
+        let all = keys().filter((k) => db.rows[k]);
+        let years = [...new Set([year, ...all.map((x) => x.slice(0, 4))])]
+          .sort()
+          .reverse();
+        let options = [
+          "Stroški (€)",
+          "Elektrika (kWh)",
+          "Toplotna črpalka (kWh)",
+          "Voda A (m³)",
+          "Topla voda A (m³)",
+          "Topla voda B (m³)",
+          ...service.map((s) => s + " (€)"),
+        ].map((s) =>
+          s
+            .replace(" A (", " " + db.names[0] + " (")
+            .replace(" B (", " " + db.names[1] + " ("),
+        );
+        function series(r) {
+          let a =
+            metric === 0
+              ? r.cost
+              : metric >= 6
+                ? r.services?.[metric - 6]
+                : null;
+          if (a) return a.map((x) => (x == null ? null : x / 100));
+          if (metric === 1) return [r.total, r.pozrl, r.total - r.pozrl];
+          return [r.usage?.[[2, 4, 5, 6][metric - 2]]];
+        }
+        let data = Array.from({ length: 12 }, (_, i) =>
+          series(db.rows[year + "-" + pad(i + 1)] || {}),
+        );
+        let values = data.map((x) => x[0]).filter(Number.isFinite);
+        let sum = values.reduce((a, b) => a + b, 0);
+        let u = options[metric].split("(").pop().slice(0, -1);
+        return (
+          '<section class="box"><div class="tabs"><select aria-label="Kazalnik" id="metric">' +
+          options
+            .map(
+              (v, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (metric === i ? "selected" : "") +
+                ">" +
+                esc(v) +
+                "</option>",
+            )
+            .join("") +
+          '</select><select id="year" aria-label="Leto">' +
+          years
+            .map(
+              (y) =>
+                "<option " +
+                (year === y ? "selected" : "") +
+                ">" +
+                y +
+                "</option>",
+            )
+            .join("") +
+          '</select></div><div class="big">' +
+          fmt(values.length ? sum : null) +
+          " " +
+          esc(u) +
+          '</div><p class="hint">' +
+          values.length +
+          " obdobij · povprečje " +
+          fmt(sum / values.length) +
+          " " +
+          esc(u) +
+          " · največ " +
+          fmt(Math.max(...values)) +
+          " " +
+          esc(u) +
+          "</p>" +
+          (metric < 2 || metric >= 6 ? legend() : "") +
+          chart(
+            year + "-12",
+            (_, k) => {
+              let a = series(db.rows[k] || {});
+              return a.length > 1 ? a.slice(1) : a;
+            },
+            esc(u),
+          ) +
+          table(
+            ["Mesec", "Skupaj", "Lani", "Razlika"],
+            data.map(([v], i) => {
+              let old = series(db.rows[+year - 1 + "-" + pad(i + 1)] || {})[0];
+              return [
+                action(monthShort[i], 0, year + "-" + pad(i + 1), "link"),
+                fmt(v),
+                fmt(old),
+                fmt(old != null && v != null ? v - old : null),
+              ];
+            }),
+          ) +
+          "</section>"
+        );
+      }
+      function archive() {
+        let all = keys().reverse();
+        return (
+          '<section class="box"><div class="row"><h2>' +
+          all.length +
+          ' obdobij</h2><button id="csv">Izvozi CSV</button></div>' +
+          table(
+            ["Obdobje", "kWh", "Hiša", ...names()],
+            all.map((k) => {
+              let r = row(k);
+              return [
+                action(
+                  month(k) + (db.rows[k] ? "" : " · osnutek"),
+                  0,
+                  k,
+                  "link",
+                ),
+                fmt(r.total),
+                ...[0, 1, 2].map((j) => money(r.cost?.[j])),
+              ];
+            }),
+          ) +
+          "</section>"
+        );
+      }
+      function render() {
+        document.querySelector("nav").innerHTML = tabs
+          .map((s, i) => action(s, i, current, tab === i ? "active" : ""))
+          .join("");
+        $("backup").className = tab === 6 ? "active" : "";
+        $("notice").innerHTML = demo
+          ? '<div class="notice row"><span>Predstavitev z izmišljenimi podatki</span><div class="tabs"><button id="start">Začni brez arhiva</button><button id="import">Uvozi arhiv</button></div></div>'
+          : "";
+        const r = row(current),
+          locked = !!db.rows[current];
+        const period =
+          '<div class="period">' +
+          action("‹", tab, shift(current, -1)) +
+          '<input aria-label="Obračunski mesec" id="period" type="month" value="' +
+          current +
+          '">' +
+          action("›", tab, shift(current, 1)) +
+          "</div>";
+        const subtitle =
+          tab <= 3
+            ? (locked
+                ? db.drafts[current]
+                  ? "Potrjeno"
+                  : "Arhiv"
+                : "Osnutek") +
+              " · " +
+              month(current)
+            : "";
+        let title =
+          '<div class="title row"><div><h1>' +
+          [...tabs, "Varnostne kopije"][tab] +
+          "</h1><small>" +
+          subtitle +
+          "</small></div>" +
+          (tab <= 3 ? period : "") +
+          "</div>";
+        let part;
+        if (tab === 0) part = overview(r);
+        if (tab === 1) part = readings(r, locked);
+        if (tab === 2) part = bills(r, locked);
+        if (tab === 3)
+          part =
+            (locked
+              ? ""
+              : group("Toplotna črpalka · deleži za ta mesec", {
+                  fixed: "Fiksno (%)",
+                  hot: "Topla voda (%)",
+                  heat: "Ogrevanje (%)",
+                  paid: "Nakazilo (€) · neobvezno",
+                })) +
+            '<div id="calc">' +
+            allocation(
+              locked ? r : compute(draft(current), db.rows[shift(current, -1)]),
+            ) +
+            "</div>";
+        if (
+          !locked &&
+          tab <= 3 &&
+          keys().some((k) => k > current && db.rows[k])
+        ) {
+          part =
+            '<section class="box">To obdobje je pred zadnjim potrjenim obračunom. Za vnos novega meseca izberi ' +
+            action(
+              month(shift(Object.keys(db.rows).sort().at(-1), 1)),
+              1,
+              shift(Object.keys(db.rows).sort().at(-1), 1),
+              "link",
+            ) +
+            ".</section>";
+        }
+        if (tab === 4) part = trends();
+        if (tab === 5) part = archive();
+        if (tab === 6) {
+          part = settings();
+          if (!window.google?.accounts && !document.getElementById("gis")) {
+            const script = document.createElement("script");
+            script.id = "gis";
+            script.src = "https://accounts.google.com/gsi/client";
+            script.onerror = () => script.remove();
+            document.head.append(script);
+          }
+        }
+        if (
+          tab <= 3 &&
+          locked &&
+          db.drafts[current] &&
+          current === keys().at(-1)
+        )
+          part +=
+            '<section><button id="reopen">Ponovno odpri obračun</button></section>';
+        $("app").innerHTML = title + part;
+        updateStatus();
+      }
+      function saveInput(el) {
+        let id = el.dataset.field;
+        if (!id || db.rows[current]) return;
+        if (!db.drafts[current]) db.drafts[current] = draft(current);
+        db.drafts[current][id] = el.value;
+        const r = row(current);
+        for (let i = 0; i < 9; i++)
+          if ($("use" + i))
+            $("use" + i).textContent = fmt(r.usage[i]) + " " + unit(i);
+        if ($("calc")) $("calc").innerHTML = allocation(r);
+        persist();
+      }
+      function download(name, content, type = "application/json") {
+        let url = URL.createObjectURL(new Blob([content], { type })),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      function csv() {
+        const quote = (x) => '"' + String(x ?? "").replaceAll('"', '""') + '"';
+        const data = [
+          [
+            "Mesec",
+            "Stanje",
+            "kWh",
+            "Skupaj EUR",
+            "A EUR",
+            "B EUR",
+            "Nakazilo EUR",
+            ...meters,
+          ],
+          ...keys().map((k) => {
+            let r = row(k);
+            return [
+              k,
+              db.rows[k] ? "Potrjeno" : "Osnutek",
+              r.total,
+              ...[0, 1, 2].map((i) =>
+                r.cost?.[i] == null
+                  ? ""
+                  : (r.cost[i] / 100).toFixed(2).replace(".", ","),
+              ),
+              r.paid,
+              ...(r.readings || []),
+            ];
+          }),
+        ];
+        download(
+          "Matavun.csv",
+          "\ufeff" + data.map((line) => line.map(quote).join(";")).join("\r\n"),
+          "text/csv",
+        );
+      }
+      let conf = JSON.parse(localStorage.getItem(storeKey + ".sync") || "{}");
+      let token = "",
+        expiry = 0,
+        syncTimer,
+        busy = false,
+        detail = "";
+      function setConf(changes) {
+        Object.assign(conf, changes);
+        localStorage.setItem(storeKey + ".sync", JSON.stringify(conf));
+      }
+      function authorized() {
+        return !!token && Date.now() < expiry;
+      }
+      function updateStatus() {
+        let ok = !demo && conf.id && conf.last === db.revision && db.revision;
+        $("status").className = "status" + (ok ? " ok" : "");
+        $("status").textContent = busy
+          ? "Prenos v teku …"
+          : ok
+            ? "Kopija v Google Preglednicah · " +
+              new Date(conf.time).toLocaleString("sl-SI")
+            : demo
+              ? "Nastavitve kopiranja"
+              : conf.id
+                ? "Kopija čaka · " +
+                  (authorized() ? "Preveri prenos" : "Poveži Google")
+                : "Samo v tem brskalniku · nastavi kopijo";
+        $("save").textContent = demo
+          ? ""
+          : db.changed
+            ? "Lokalno · " + new Date(db.changed).toLocaleTimeString("sl-SI")
+            : "";
+        if ($("detail")) $("detail").textContent = detail;
+      }
+      function settings() {
+        return (
+          '<section class="box"><h2>Arhiv na napravi</h2><p>Podatki se sproti shranjujejo v tem brskalniku. Za prenos na drug računalnik ali telefon uporabi datoteko JSON ali obnovitev iz Googla.</p><div class="tabs"><button id="import">Uvozi JSON</button>' +
+          (demo
+            ? ""
+            : '<button id="export">Shrani JSON</button><button id="csv">Izvozi CSV</button>') +
+          "</div></section>" +
+          (!demo
+            ? '<section class="box"><h2>Gospodinjstvi</h2><div class="fields">' +
+              names()
+                .map(
+                  (n, i) =>
+                    "<label>Ime " +
+                    (i ? "B" : "A") +
+                    '<input id="name' +
+                    i +
+                    '" maxlength="30" value="' +
+                    n +
+                    '"></label>',
+                )
+                .join("") +
+              '</div><button id="names">Shrani imeni</button></section>'
+            : "") +
+          '<section class="box"><h2>Google Preglednice</h2><p>Ob prvi povezavi nastane zasebna preglednica »Matavun – varnostne kopije«. Vsak mesec dobi svojo vrstico. Popravki se dodajo kot nove vrstice. Med prijavo se spremembe prenesejo po 5 sekundah mirovanja. Po izteku seje ponovno odobri dostop.</p>' +
+          "<details " +
+          (!conf.client ? "open" : "") +
+          '><summary>Enkratna nastavitev Googla</summary><ol><li>V <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> vklopi Google Sheets API za svoj projekt Matavun.</li><li>V Google Auth Platform dodaj svoj račun med testne uporabnike in pravico <code>https://www.googleapis.com/auth/drive.file</code>.</li><li>Ustvari <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">odjemalca OAuth za Web application</a>. Pod Authorized JavaScript origins dodaj <code>' +
+          esc(location.origin) +
+          "</code>. Prilepi javni ID odjemalca spodaj.</li></ol></details>" +
+          '<div class="fields"><label>Google OAuth Client ID<input id="client" placeholder="…apps.googleusercontent.com" value="' +
+          esc(conf.client) +
+          '"></label></div>' +
+          '<div class="tabs"><button class="primary" id="login">Poveži Google</button>' +
+          (authorized() && !demo
+            ? '<button id="sync">Kopiraj zdaj</button>'
+            : "") +
+          (conf.id
+            ? '<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/' +
+              encodeURIComponent(conf.id) +
+              '/edit">Odpri kopijo ↗</a>'
+            : "") +
+          (conf.client ? '<button id="unlink">Odklopi</button>' : "") +
+          '</div><p id="detail" role="status"></p>' +
+          '<details><summary>Obnovitev na drugi napravi</summary><p>Uporabi isti spletni ID odjemalca. Prilepi povezavo do varnostne kopije iz Matavuna in izberi Obnovi. Pred potrditvijo preveri število mesecev.</p><label>Povezava do varnostne kopije<input id="sheetLink" placeholder="https://docs.google.com/spreadsheets/d/…"></label><button id="restore">Obnovi iz Googla</button></details></section>'
+        );
+      }
+      function validate(data) {
+        if (
+          !data ||
+          typeof data.rows !== "object" ||
+          !data.rows ||
+          Array.isArray(data.rows) ||
+          !data.drafts ||
+          typeof data.drafts !== "object" ||
+          Array.isArray(data.drafts) ||
+          !Array.isArray(data.names) ||
+          data.names.length !== 2 ||
+          !data.names.every((x) => typeof x === "string" && x.length <= 40)
+        )
+          throw Error("Neveljavna oblika arhiva Matavun.");
+        for (let [k, obj] of [
+          ...Object.entries(data.rows),
+          ...Object.entries(data.drafts),
+        ]) {
+          if (
+            !validKey(k) ||
+            !obj ||
+            typeof obj !== "object" ||
+            Array.isArray(obj)
+          )
+            throw Error("Neveljavno obdobje v arhivu.");
+          for (let f of [
+            "cost",
+            "services",
+            "usage",
+            "parts",
+            "errors",
+            "warnings",
+            "readings",
+          ])
+            if (obj[f] != null && !Array.isArray(obj[f]))
+              throw Error("Neveljaven stolpec " + f);
+        }
+        return { rows: data.rows, drafts: data.drafts, names: data.names };
+      }
+      function install(data, remote = null) {
+        let state = validate(data);
+        let count = new Set([
+          ...Object.keys(state.rows),
+          ...Object.keys(state.drafts),
+        ]).size;
+        if (
+          !confirm(
+            "Uvozim " +
+              count +
+              " obdobij? " +
+              (!demo
+                ? "Trenutni lokalni podatki bodo zamenjani. Pred nadaljevanjem jih lahko shraniš kot JSON."
+                : ""),
+          )
+        )
+          return;
+        let previous = db,
+          wasDemo = demo;
+        state.revision = load()?.revision;
+        db = state;
+        demo = false;
+        if (!persist()) {
+          db = previous;
+          demo = wasDemo;
+          return;
+        }
+        clearTimeout(syncTimer);
+        setConf({
+          id: remote?.id || "",
+          head: remote?.head || "",
+          last: remote ? db.revision : "",
+          time: Date.now(),
+        });
+        go(0, keys().at(-1) || now);
+        toast("Uvoz končan · " + count + " obdobij.");
+      }
+      const header = [
+        "Različica Matavun 1",
+        "Čas",
+        "Mesec",
+        "Stanje",
+        "Skupaj EUR",
+        "A EUR",
+        "B EUR",
+        "kWh",
+        "Nakazilo EUR",
+        "Gospodinjstvi",
+        "Podatki JSON",
+      ];
+      async function sheets(path, body) {
+        if (!authorized())
+          throw Error(
+            "Ponovno poveži Google. Podatki ostajajo shranjeni lokalno.",
+          );
+        let response = await fetch(
+          "https://sheets.googleapis.com/v4/spreadsheets" + path,
+          {
+            method: body ? "POST" : "GET",
+            headers: {
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/json",
+            },
+            body: body ? JSON.stringify(body) : undefined,
+            cache: "no-store",
+          },
+        );
+        if (!response.ok) {
+          if (response.status === 401) token = "";
+          throw Error(
+            "Google Sheets (" +
+              response.status +
+              "). Preveri račun, pravice, ID in povezavo. Kopija ni potrjena.",
+          );
+        }
+        return response.json();
+      }
+      async function readLog(id) {
+        const data = await sheets("/" + id + "/values/Arhiv!A:K");
+        const log = data.values || [];
+        if (log.length && log[0][0] !== header[0])
+          throw Error("Izbrana preglednica ni varnostna kopija Matavun.");
+        const latest = new Map();
+        for (const line of log.slice(1)) {
+          if (!validKey(line[2]) || !line[10])
+            throw Error("Neveljavna vrstica v varnostni kopiji.");
+          latest.set(line[2], line);
+        }
+        return {
+          latest,
+          head: log.length > 1 ? log.at(-1)[0] : "",
+          empty: !log.length,
+        };
+      }
+      function scheduleBackup() {
+        clearTimeout(syncTimer);
+        if (authorized() && !demo && !busy)
+          syncTimer = setTimeout(backup, 5000);
+      }
+      async function backup() {
+        if (busy || demo) return;
+        if (!keys().length) {
+          toast("Najprej vnesi podatke ali uvozi arhiv.");
+          return;
+        }
+        busy = true;
+        detail = "";
+        updateStatus();
+        let rev = db.revision;
+        try {
+          if (!conf.id) {
+            let result = await sheets("", {
+              properties: { title: "Matavun – varnostne kopije" },
+              sheets: [
+                {
+                  properties: {
+                    title: "Arhiv",
+                    gridProperties: { frozenRowCount: 1 },
+                  },
+                },
+              ],
+            });
+            setConf({ id: result.spreadsheetId, head: "", last: "" });
+          }
+          let id = conf.id,
+            log = await readLog(id);
+          if (log.head !== conf.head && log.head !== rev)
+            throw Error(
+              "Kopija je spremenjena na drugi napravi. Shrani lokalni JSON in preveri oddaljeno kopijo pred obnovitvijo.",
+            );
+          if (rev !== db.revision || conf.id !== id) return;
+          const values = log.empty ? [header] : [];
+          const namesText = JSON.stringify(db.names);
+          for (const k of keys()) {
+            const r = row(k);
+            let payload = JSON.stringify({
+              row: db.rows[k],
+              draft: db.drafts[k],
+            });
+            let previous = log.latest.get(k);
+            if (previous?.[10] === payload && previous[9] === namesText)
+              continue;
+            if (payload.length > 49000)
+              throw Error("Zapis za " + k + " je predolg.");
+            values.push([
+              rev,
+              db.changed,
+              k,
+              db.rows[k] ? "Potrjeno" : "Osnutek",
+              ...[0, 1, 2].map((j) =>
+                r.cost?.[j] == null ? "" : r.cost[j] / 100,
+              ),
+              r.total ?? "",
+              r.paid ?? "",
+              namesText,
+              payload,
+            ]);
+          }
+          if (values.length)
+            await sheets(
+              "/" +
+                id +
+                "/values/Arhiv!A:K:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+              { values },
+            );
+          if (id === conf.id)
+            setConf({
+              last: rev,
+              head: values.length ? rev : log.head,
+              time: Date.now(),
+            });
+          detail = "Kopija je shranjena.";
+        } catch (e) {
+          detail = e.message;
+          toast(detail);
+        } finally {
+          busy = false;
+          updateStatus();
+          if (rev !== db.revision) scheduleBackup();
+          if (tab === 6 && document.activeElement?.tagName !== "INPUT")
+            render();
+        }
+      }
+      async function restoreCloud(id) {
+        const { latest, head } = await readLog(id);
+        if (!latest.size) throw Error("Kopija je prazna.");
+        let data = { rows: {}, drafts: {} };
+        for (let [k, line] of latest) {
+          const part = JSON.parse(line[10]);
+          data.names = JSON.parse(line[9]);
+          if (part.row) data.rows[k] = part.row;
+          if (part.draft) data.drafts[k] = part.draft;
+        }
+        install(data, { id, head });
+      }
+      function login(restoreId) {
+        if (busy) return;
+        const client = $("client").value.trim();
+        if (!/^[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(client))
+          return toast("Vpiši spletni ID odjemalca OAuth.");
+        if (conf.id && conf.client !== client)
+          return toast("Pred menjavo odjemalca odklopi prejšnjo povezavo.");
+        function start() {
+          try {
+            google.accounts.oauth2
+              .initTokenClient({
+                client_id: client,
+                scope: "https://www.googleapis.com/auth/drive.file",
+                error_callback: () => toast("Prijava je bila prekinjena."),
+                callback: async (result) => {
+                  if (!result.access_token)
+                    return toast("Google ni odobril dostopa.");
+                  token = result.access_token;
+                  expiry = Date.now() + (Number(result.expires_in) - 60) * 1000;
+                  setConf({ client });
+                  detail = "Google je povezan.";
+                  try {
+                    if (restoreId) await restoreCloud(restoreId);
+                    else if (!demo && keys().length) await backup();
+                  } catch (e) {
+                    toast(e.message);
+                  }
+                  render();
+                },
+              })
+              .requestAccessToken();
+          } catch (e) {
+            toast(e.message);
+          }
+        }
+        if (window.google?.accounts) return start();
+        const s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.onload = start;
+        s.onerror = () => toast("Google prijave ni mogoče naložiti.");
+        document.head.append(s);
+      }
+      $("app").addEventListener("input", (e) => saveInput(e.target));
+      $("app").addEventListener("change", (e) => {
+        let t = e.target;
+        if (t.id === "period") go(tab, t.value);
+        if (t.id === "year") {
+          year = t.value;
+          render();
+        }
+        if (t.id === "metric") {
+          metric = +t.value;
+          render();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.tab) return go(+b.dataset.tab, b.dataset.k);
+        switch (b.id) {
+          case "backup":
+          case "status":
+            go(6);
+            break;
+          case "start":
+            db = {
+              names: ["Stanovanje A", "Stanovanje B"],
+              rows: {},
+              drafts: {},
+            };
+            demo = false;
+            persist();
+            go(1, now);
+            break;
+          case "close": {
+            let r = row(current);
+            if (demo)
+              return toast(
+                "Za shranjevanje izberi Uvozi arhiv ali Začni brez arhiva.",
+              );
+            if (!r.cost || r.errors?.length) return;
+            if (Object.keys(db.drafts).some((k) => k < current && !db.rows[k]))
+              return toast("Najprej potrdi starejše osnutke v arhivu.");
+            if (
+              !confirm(
+                "Potrdi " + month(current) + " · " + money(r.cost[0]) + "?",
+              )
+            )
+              return;
+            db.rows[current] = r;
+            if (persist()) go(0);
+            else delete db.rows[current];
+            break;
+          }
+          case "reopen":
+            if (confirm("Ponovno odpri zadnji obračun?")) {
+              delete db.rows[current];
+              persist();
+              go(1);
+            }
+            break;
+          case "names": {
+            const pair = [$("name0").value.trim(), $("name1").value.trim()];
+            if (pair.every(Boolean)) {
+              db.names = pair;
+              persist();
+              render();
+              toast("Imeni shranjeni.");
+            }
+            break;
+          }
+          case "print":
+            window.print();
+            break;
+          case "csv":
+            csv();
+            break;
+          case "export":
+            download("Matavun-" + now + ".json", JSON.stringify(db));
+            break;
+          case "import": {
+            if (busy) return toast("Počakaj do konca prenosa.");
+            let input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".json,application/json";
+            input.onchange = async () => {
+              try {
+                let file = input.files[0];
+                if (file.size > 5000000)
+                  throw Error("Največja velikost je 5 MB.");
+                install(JSON.parse(await file.text()));
+              } catch (err) {
+                toast(err.message);
+              }
+            };
+            input.click();
+            break;
+          }
+          case "login":
+            login();
+            break;
+          case "sync":
+            backup();
+            break;
+          case "restore": {
+            let match = $("sheetLink").value.match(
+              /\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/,
+            );
+            if (!match)
+              return toast(
+                "Prilepi povezavo do preglednice Matavun – varnostne kopije.",
+              );
+            login(match[1]);
+            break;
+          }
+          case "unlink":
+            if (
+              !busy &&
+              confirm("Odklopim Google? Kopija ostane v tvojem Drivu.")
+            ) {
+              token = "";
+              conf = {};
+              clearTimeout(syncTimer);
+              localStorage.removeItem(storeKey + ".sync");
+              detail = "";
+              render();
+            }
+            break;
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
