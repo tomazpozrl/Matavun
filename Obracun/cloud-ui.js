@@ -29,7 +29,7 @@ function clearCloudSession() {
   account=null; cloudRole=null; cloudPhase="loading"; cloudMessage="";
   baseRevision=null; pendingState=false; cloudJob=null; cloudConflict=null; backupSeed=null;
   onlineSession=false; firstRun=false; members=null; membersMessage="";verifyResult="";
-  db=blankState(); demo=false; tab=0; current=now; year=now.slice(0,4); metric=0;
+  db=blankState(); demo=false; tab=0; current=now; year=now.slice(0,4); metric=0; trend={type:"cost",id:"cost-all",from:"",to:"",unit:"month",scope:"0",compare:"none"}; statsScope="0";
   conf={}; token=""; expiry=0; detail=""; busy=false;
 }
 function applyCloudState(remote,selectLatest=false) {
@@ -106,7 +106,7 @@ async function flushCloud() {
     }
     cloudMessage="";
     if(!pendingState) scheduleBackup();
-    if(tab===6 && !["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) render();
+    if(tab===SETTINGS && !["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) render();
   } catch(e) {
     if(epoch!==cloudEpoch) return;
     cloudMessage=cloudError(e);
@@ -155,7 +155,7 @@ function useBackupInfo(info) {
   conf={...conf,client:info.client||conf.client||"",id:info.id||"",head:info.head||"",last:info.last||"",time:info.time||0};
   try{localPut(confKey(),conf)}catch{}
   updateStatus();
-  if(tab===6&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) render();
+  if(tab===SETTINGS&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) render();
 }
 async function beginCloudSession(user) {
   clearCloudSession();
@@ -253,7 +253,7 @@ function membersPanel() {
 async function refreshMembers() {
   if(!isAdmin()||!onlineSession)return toast("Za urejanje uporabnikov potrebuješ povezavo.");
   const epoch=cloudEpoch;
-  try{const list=await cloudApi.listViewers();if(epoch!==cloudEpoch)return;members=list;membersMessage="";if(tab===6)render();}catch(e){if(epoch===cloudEpoch){membersMessage=cloudError(e);if(tab===6)render();}}
+  try{const list=await cloudApi.listViewers();if(epoch!==cloudEpoch)return;members=list;membersMessage="";if(tab===SETTINGS)render();}catch(e){if(epoch===cloudEpoch){membersMessage=cloudError(e);if(tab===SETTINGS)render();}}
 }
 // Compare the source file with an independent server read, not the local cache.
 function canonicalArchive(value) {
@@ -312,7 +312,7 @@ async function cloudClick(b) {
   }
   if(id==="legacy-export"&&isAdmin()){const old=load();if(old)download("Matavun-stari-arhiv.json",JSON.stringify(old));else toast("Na tej napravi ni prejšnjega arhiva.");return true}
   if(id==="migration-back"&&isAdmin()){tab=0;render();return true;}
-  if(id==="open-backup"&&isAdmin()){go(6);return true;}
+  if(id==="open-backup"&&isAdmin()){go(SETTINGS);return true;}
   if(id==="members-refresh"&&isAdmin()){await refreshMembers();return true;}
   if(id==="viewer-add"&&isAdmin()){
     const email=$("viewer-email")?.value.trim();
