@@ -12,6 +12,14 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Matavun" />
     <style>
+      [hidden] {display: none !important;}
+      .authbox {max-width: 470px; margin: 40px auto; text-align:center; padding: 32px;}
+      .authbox img {border-radius: 17px;}
+      .authbox h1 {margin: 12px 0;}
+      .member {border-bottom: 1px solid var(--line); padding: 10px 0; overflow-wrap: anywhere;}
+      .account-actions {display:flex; gap:2px; align-items:center;}
+      .status:disabled {opacity:1;cursor:default;}
+
       * {
         box-sizing: border-box;
       }
@@ -595,7 +603,7 @@
           >Matavun
         </div>
         <nav></nav>
-        <button id="backup">Varnostne kopije</button>
+        <div class="account-actions"><button id="backup" hidden>Nastavitve</button><button id="account" hidden>Odjava</button></div>
       </div>
     </header>
     <main>
@@ -607,6 +615,7 @@
       <div id="app"></div>
     </main>
     <div hidden role="status" id="toast"></div>
+    <script src="cloud-ui.js"></script>
     <script>
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -868,9 +877,8 @@
           return null;
         }
       }
-      let db = load(),
-        demo = !db;
-      if (demo) db = demoData();
+      let db = blankState(),
+        demo = false;
       const keys = () =>
         [
           ...new Set([...Object.keys(db.rows), ...Object.keys(db.drafts)]),
@@ -903,33 +911,10 @@
         clearTimeout(timer);
         timer = setTimeout(() => ($("toast").hidden = true), 4200);
       }
-      function persist() {
-        if (demo) return;
-        try {
-          const saved = load();
-          if (saved && saved.revision !== db.revision)
-            throw Error(
-              "Podatki so se spremenili v drugem zavihku. Osveži stran.",
-            );
-          const revision = crypto.randomUUID();
-          const changed = new Date().toISOString();
-          localStorage.setItem(
-            storeKey,
-            JSON.stringify({ ...db, revision, changed }),
-          );
-          db.revision = revision;
-          db.changed = changed;
-          updateStatus();
-          scheduleBackup();
-        } catch (e) {
-          $("save").textContent = "Shranjevanje ni uspelo";
-          toast(e.message);
-          return false;
-        }
-        return true;
-      }
+      function persist() { return cloudWrite(); }
       function go(t, k = current) {
-        if (!validKey(k)) return;
+        if (cloudPhase!=="ready" || !validKey(k) || (cloudRole==="viewer" && t===6)) return;
+        if (firstRun && t!==6) {tab=0;render();return;}
         tab = t;
         current = k;
         year = k.slice(0, 4);
@@ -1095,7 +1080,7 @@
           '</div></section><section class="row noprint"><div class="tabs">' +
           action("Podrobnosti delitve", 3) +
           '<button id="print">Natisni / PDF</button></div>' +
-          (!demo
+          (isAdmin() && !cloudConflict
             ? action(
                 db.rows[current] ? "Odčitki · " + month(next) : "Vnesi odčitke",
                 1,
@@ -1243,7 +1228,7 @@
           '</div><div class="box"><h2>Obračun</h2>' +
           costTable(r) +
           "</div></div>" +
-          (!db.rows[current]
+          (canWrite() && !db.rows[current]
             ? '<button class="primary" id="close" ' +
               (errors.length || !r.cost ? "disabled" : "") +
               ">Potrdi obračun</button>"
@@ -1361,7 +1346,7 @@
               let r = row(k);
               return [
                 action(
-                  month(k) + (db.rows[k] ? "" : " · osnutek"),
+                  month(k) + (db.rows[k]?.paymentStatus==="paid"?" · plačano":db.rows[k]?"":" · osnutek"),
                   0,
                   k,
                   "link",
@@ -1375,13 +1360,17 @@
         );
       }
       function render() {
+        if (cloudGate()) return;
+        if (cloudRole==="viewer" && tab===6) tab=0;
+        if (firstRun && tab!==6) {
+          $("notice").innerHTML=cloudNotice();
+          $("app").innerHTML=migrationPanel();updateStatus();return;
+        }
         document.querySelector("nav").innerHTML = tabs
           .map((s, i) => action(s, i, current, tab === i ? "active" : ""))
           .join("");
         $("backup").className = tab === 6 ? "active" : "";
-        $("notice").innerHTML = demo
-          ? '<div class="notice row"><span>Predstavitev z izmišljenimi podatki</span><div class="tabs"><button id="start">Začni brez arhiva</button><button id="import">Uvozi arhiv</button></div></div>'
-          : "";
+        $("notice").innerHTML = cloudNotice();
         const r = row(current),
           locked = !!db.rows[current];
         const period =
@@ -1395,10 +1384,8 @@
         const subtitle =
           tab <= 3
             ? (locked
-                ? db.drafts[current]
-                  ? "Potrjeno"
-                  : "Arhiv"
-                : "Osnutek") +
+                ?                 r.paymentStatus==="paid" ? "Plačano" : "Potrjeno"
+                : cloudRole==="viewer"?"Ni potrjeno":"Osnutek") +
               " · " +
               month(current)
             : "";
@@ -1444,6 +1431,11 @@
             ) +
             ".</section>";
         }
+        if (cloudRole==="viewer" && tab<=3 && !locked) {
+          part='<section class="box">Za izbrani mesec še ni potrjenega obračuna. Izberi drugo obdobje ali odpri Arhiv.</section>';
+        }
+        if (tab === 0 && locked && isAdmin() && !cloudConflict)
+          part += '<section class="row"><button id="paid-toggle">'+(r.paymentStatus==="paid"?"Označi kot neplačano":"Označi kot plačano")+'</button></section>';
         if (tab === 4) part = trends();
         if (tab === 5) part = archive();
         if (tab === 6) {
@@ -1457,7 +1449,7 @@
           }
         }
         if (
-          tab <= 3 &&
+          canWrite() && tab <= 3 &&
           locked &&
           db.drafts[current] &&
           current === keys().at(-1)
@@ -1465,11 +1457,12 @@
           part +=
             '<section><button id="reopen">Ponovno odpri obračun</button></section>';
         $("app").innerHTML = title + part;
+        if(isAdmin() && cloudConflict) $("app").querySelectorAll("[data-field],#close,#reopen,#names,#paid-toggle,#import,#login,#restore,#sync,#unlink").forEach(el=>el.disabled=true);
         updateStatus();
       }
       function saveInput(el) {
         let id = el.dataset.field;
-        if (!id || db.rows[current]) return;
+        if (!canWrite() || !id || db.rows[current]) return;
         if (!db.drafts[current]) db.drafts[current] = draft(current);
         db.drafts[current][id] = el.value;
         const r = row(current);
@@ -1504,7 +1497,7 @@
             let r = row(k);
             return [
               k,
-              db.rows[k] ? "Potrjeno" : "Osnutek",
+              db.rows[k]?.paymentStatus==="paid"?"Plačano":db.rows[k] ? "Potrjeno" : "Osnutek",
               r.total,
               ...[0, 1, 2].map((i) =>
                 r.cost?.[i] == null
@@ -1522,7 +1515,7 @@
           "text/csv",
         );
       }
-      let conf = JSON.parse(localStorage.getItem(storeKey + ".sync") || "{}");
+      let conf = {};
       let token = "",
         expiry = 0,
         syncTimer,
@@ -1530,40 +1523,21 @@
         detail = "";
       function setConf(changes) {
         Object.assign(conf, changes);
-        localStorage.setItem(storeKey + ".sync", JSON.stringify(conf));
+        if(isAdmin()) localPut(confKey(),conf);
       }
       function authorized() {
         return !!token && Date.now() < expiry;
       }
-      function updateStatus() {
-        let ok = !demo && conf.id && conf.last === db.revision && db.revision;
-        $("status").className = "status" + (ok ? " ok" : "");
-        $("status").textContent = busy
-          ? "Prenos v teku …"
-          : ok
-            ? "Kopija v Google Preglednicah · " +
-              new Date(conf.time).toLocaleString("sl-SI")
-            : demo
-              ? "Nastavitve kopiranja"
-              : conf.id
-                ? "Kopija čaka · " +
-                  (authorized() ? "Preveri prenos" : "Poveži Google")
-                : "Samo v tem brskalniku · nastavi kopijo";
-        $("save").textContent = demo
-          ? ""
-          : db.changed
-            ? "Lokalno · " + new Date(db.changed).toLocaleTimeString("sl-SI")
-            : "";
-        if ($("detail")) $("detail").textContent = detail;
-      }
+      function updateStatus() { cloudStatus(); }
       function settings() {
         return (
-          '<section class="box"><h2>Arhiv na napravi</h2><p>Podatki se sproti shranjujejo v tem brskalniku. Za prenos na drug računalnik ali telefon uporabi datoteko JSON ali obnovitev iz Googla.</p><div class="tabs"><button id="import">Uvozi JSON</button>' +
+          (firstRun?'<section class="box"><button id="migration-back">Nazaj na prvi uvoz</button></section>':'')+
+          '<section class="box"><h2>Centralni arhiv Firestore</h2><p>Podatki se sinhronizirajo med napravami. JSON je dodatna zasebna kopija. Uvoz zamenja celoten arhiv šele po potrditvi.</p><div class="tabs"><button id="import">Uvozi JSON</button><button id="legacy-export">Shrani stari lokalni arhiv</button>' +
           (demo
             ? ""
             : '<button id="export">Shrani JSON</button><button id="csv">Izvozi CSV</button>') +
           "</div></section>" +
-          (!demo
+          (!firstRun
             ? '<section class="box"><h2>Gospodinjstvi</h2><div class="fields">' +
               names()
                 .map(
@@ -1579,7 +1553,8 @@
                 .join("") +
               '</div><button id="names">Shrani imeni</button></section>'
             : "") +
-          '<section class="box"><h2>Google Preglednice</h2><p>Ob prvi povezavi nastane zasebna preglednica »Matavun – varnostne kopije«. Vsak mesec dobi svojo vrstico. Popravki se dodajo kot nove vrstice. Med prijavo se spremembe prenesejo po 5 sekundah mirovanja. Po izteku seje ponovno odobri dostop.</p>' +
+          membersPanel() +
+          '<section class="box"><h2>Google Preglednice</h2><p>Ob prvi povezavi nastane zasebna preglednica »Matavun – varnostne kopije«. Uporablja se ista kopija na vseh napravah. Po shranjevanju sprememb v Firestore se med veljavno Google prijavo kopija dopolni. Po izteku seje ponovno odobri dostop.</p><p class="hint">'+(conf.last&&conf.last===db.revision?"Kopija je aktualna · "+esc(new Date(conf.time).toLocaleString("sl-SI")):"Kopija čaka na prenos ali povezavo.")+'</p>' +
           "<details " +
           (!conf.client ? "open" : "") +
           '><summary>Enkratna nastavitev Googla</summary><ol><li>V <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> vklopi Google Sheets API za svoj projekt Matavun.</li><li>V Google Auth Platform dodaj svoj račun med testne uporabnike in pravico <code>https://www.googleapis.com/auth/drive.file</code>.</li><li>Ustvari <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">odjemalca OAuth za Web application</a>. Pod Authorized JavaScript origins dodaj <code>' +
@@ -1599,7 +1574,7 @@
             : "") +
           (conf.client ? '<button id="unlink">Odklopi</button>' : "") +
           '</div><p id="detail" role="status"></p>' +
-          '<details><summary>Obnovitev na drugi napravi</summary><p>Uporabi isti spletni ID odjemalca. Prilepi povezavo do varnostne kopije iz Matavuna in izberi Obnovi. Pred potrditvijo preveri število mesecev.</p><label>Povezava do varnostne kopije<input id="sheetLink" placeholder="https://docs.google.com/spreadsheets/d/…"></label><button id="restore">Obnovi iz Googla</button></details></section>'
+          '<details><summary>Obnovitev iz varnostne kopije</summary><p>Druga naprava se samodejno sinhronizira prek Firestore. Obnovitev iz Google Preglednic uporabi le za obnovo centralnega arhiva. Pred potrditvijo shrani obstoječi JSON.</p><label>Povezava do varnostne kopije<input id="sheetLink" placeholder="https://docs.google.com/spreadsheets/d/…"></label><button id="restore">Obnovi iz Googla</button></details></section>'
         );
       }
       function validate(data) {
@@ -1641,42 +1616,16 @@
         }
         return { rows: data.rows, drafts: data.drafts, names: data.names };
       }
-      function install(data, remote = null) {
-        let state = validate(data);
-        let count = new Set([
-          ...Object.keys(state.rows),
-          ...Object.keys(state.drafts),
-        ]).size;
-        if (
-          !confirm(
-            "Uvozim " +
-              count +
-              " obdobij? " +
-              (!demo
-                ? "Trenutni lokalni podatki bodo zamenjani. Pred nadaljevanjem jih lahko shraniš kot JSON."
-                : ""),
-          )
-        )
-          return;
-        let previous = db,
-          wasDemo = demo;
-        state.revision = load()?.revision;
-        db = state;
-        demo = false;
-        if (!persist()) {
-          db = previous;
-          demo = wasDemo;
-          return;
-        }
-        clearTimeout(syncTimer);
-        setConf({
-          id: remote?.id || "",
-          head: remote?.head || "",
-          last: remote ? db.revision : "",
-          time: Date.now(),
-        });
-        go(0, keys().at(-1) || now);
-        toast("Uvoz končan · " + count + " obdobij.");
+      function install(data,remote=null,seed=null) {
+        if(!canWrite() || busy || cloudJob) return toast("Počakaj, da je shranjevanje končano.");
+        const state=validate(data), count=new Set([...Object.keys(state.rows),...Object.keys(state.drafts)]).size;
+        if(!confirm("Uvozim "+count+" obdobij v centralni arhiv? "+(!firstRun?"Obstoječi centralni podatki bodo zamenjani. Pred nadaljevanjem shrani JSON.":"Obstoječa lokalna datoteka ostane nespremenjena.")))return;
+        const previous=db,oldSeed=backupSeed;
+        state.revision=db.revision;db=state;
+        if(remote) backupSeed={client:conf.client,id:remote.id,head:remote.head,last:"",time:Date.now(),replace:true};
+        else if(seed) backupSeed={client:seed.client||"",id:seed.id||"",head:seed.head||"",last:"",time:seed.time||0};
+        if(!persist()){db=previous;backupSeed=oldSeed;render();return;}
+        go(0,keys().at(-1)||now);toast("Uvoz pripravljen · "+count+" obdobij. Čaka na Firestore.");
       }
       const header = [
         "Različica Matavun 1",
@@ -1694,7 +1643,7 @@
       async function sheets(path, body) {
         if (!authorized())
           throw Error(
-            "Ponovno poveži Google. Podatki ostajajo shranjeni lokalno.",
+            "Ponovno poveži Google. Arhiv ostaja v Firestore.",
           );
         let response = await fetch(
           "https://sheets.googleapis.com/v4/spreadsheets" + path,
@@ -1737,91 +1686,49 @@
       }
       function scheduleBackup() {
         clearTimeout(syncTimer);
-        if (authorized() && !demo && !busy)
+        if(isAdmin() && onlineSession && !pendingState && !cloudConflict && !firstRun && authorized() && !busy && conf.last!==db.revision)
           syncTimer = setTimeout(backup, 5000);
       }
       async function backup() {
-        if (busy || demo) return;
-        if (!keys().length) {
-          toast("Najprej vnesi podatke ali uvozi arhiv.");
-          return;
-        }
-        busy = true;
-        detail = "";
-        updateStatus();
-        let rev = db.revision;
+        if(!isAdmin() || busy || !authorized())return;
+        if(!onlineSession || pendingState || cloudConflict || firstRun) return toast("Najprej počakaj, da se Firestore sinhronizira.");
+        if(!keys().length&&!conf.id) return toast("Najprej vnesi podatke ali uvozi arhiv.");
+        const epoch=cloudEpoch, rev=db.revision, lease=crypto.randomUUID();
+        const snapshot=cleanCopy(db);
+        let claimed=false,info=null;
+        busy=true;detail="Varnostno kopiranje …";updateStatus();
         try {
-          if (!conf.id) {
-            let result = await sheets("", {
-              properties: { title: "Matavun – varnostne kopije" },
-              sheets: [
-                {
-                  properties: {
-                    title: "Arhiv",
-                    gridProperties: { frozenRowCount: 1 },
-                  },
-                },
-              ],
-            });
-            setConf({ id: result.spreadsheetId, head: "", last: "" });
+          const locked=await cloudApi.backupClaim(rev,conf,lease);claimed=true;
+          info={client:locked.client,id:locked.id,head:locked.head,last:locked.last,time:locked.time};
+          if(!info.id) {
+            const result=await sheets("",{properties:{title:"Matavun – varnostne kopije"},sheets:[{properties:{title:"Arhiv",gridProperties:{frozenRowCount:1}}}]});
+            info.id=result.spreadsheetId;info.head="";info.last="";
+            await cloudApi.backupProgress(lease,info);
           }
-          let id = conf.id,
-            log = await readLog(id);
-          if (log.head !== conf.head && log.head !== rev)
-            throw Error(
-              "Kopija je spremenjena na drugi napravi. Shrani lokalni JSON in preveri oddaljeno kopijo pred obnovitvijo.",
-            );
-          if (rev !== db.revision || conf.id !== id) return;
-          const values = log.empty ? [header] : [];
-          const namesText = JSON.stringify(db.names);
-          for (const k of keys()) {
-            const r = row(k);
-            let payload = JSON.stringify({
-              row: db.rows[k],
-              draft: db.drafts[k],
-            });
-            let previous = log.latest.get(k);
-            if (previous?.[10] === payload && previous[9] === namesText)
-              continue;
-            if (payload.length > 49000)
-              throw Error("Zapis za " + k + " je predolg.");
-            values.push([
-              rev,
-              db.changed,
-              k,
-              db.rows[k] ? "Potrjeno" : "Osnutek",
-              ...[0, 1, 2].map((j) =>
-                r.cost?.[j] == null ? "" : r.cost[j] / 100,
-              ),
-              r.total ?? "",
-              r.paid ?? "",
-              namesText,
-              payload,
-            ]);
+          if(epoch!==cloudEpoch)return;
+          const log=await readLog(info.id);
+          if(log.head!==info.head && log.head!==rev)
+            throw Error("Google kopija vsebuje novejšo različico. Preveri kopijo in jo po potrebi obnovi; podatki v Firestore ostanejo.");
+          const values=log.empty?[header]:[], namesText=JSON.stringify(snapshot.names);
+          const months=[...new Set([...Object.keys(snapshot.rows),...Object.keys(snapshot.drafts)])].sort();
+          for(const k of months){
+            const r=snapshot.rows[k]||(snapshot.drafts[k]?compute(snapshot.drafts[k],snapshot.rows[shift(k,-1)]):{});
+            const payload=JSON.stringify({row:snapshot.rows[k],draft:snapshot.drafts[k]});
+            const previous=log.latest.get(k);
+            if(previous?.[10]===payload && previous[9]===namesText)continue;
+            if(payload.length>49000)throw Error("Zapis za "+k+" je predolg.");
+            values.push([rev,snapshot.changed,k,snapshot.rows[k]?(r.paymentStatus==="paid"?"Plačano":"Potrjeno"):"Osnutek",...[0,1,2].map(j=>r.cost?.[j]==null?"":r.cost[j]/100),r.total??"",r.paid??"",namesText,payload]);
           }
-          if (values.length)
-            await sheets(
-              "/" +
-                id +
-                "/values/Arhiv!A:K:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
-              { values },
-            );
-          if (id === conf.id)
-            setConf({
-              last: rev,
-              head: values.length ? rev : log.head,
-              time: Date.now(),
-            });
-          detail = "Kopija je shranjena.";
-        } catch (e) {
-          detail = e.message;
-          toast(detail);
-        } finally {
-          busy = false;
-          updateStatus();
-          if (rev !== db.revision) scheduleBackup();
-          if (tab === 6 && document.activeElement?.tagName !== "INPUT")
-            render();
+          for(const k of log.latest.keys()) if(!months.includes(k)&&JSON.parse(log.latest.get(k)[10]).deleted!==true)
+            values.push([rev,snapshot.changed,k,"Odstranjeno","","","","","",namesText,JSON.stringify({deleted:true})]);
+          if(values.length)await sheets("/"+info.id+"/values/Arhiv!A:K:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{values});
+          info.last=rev;info.head=values.length?rev:log.head;info.time=Date.now();
+          await cloudApi.backupFinish(lease,info);claimed=false;
+          if(epoch===cloudEpoch){setConf(info);detail="Kopija je shranjena.";}
+        }catch(e){if(epoch===cloudEpoch){detail=cloudError(e);toast(detail);}}
+        finally{
+          if(claimed&&info)try{await cloudApi.backupFinish(lease,info)}catch{}
+          if(epoch===cloudEpoch){busy=false;updateStatus();if(rev!==db.revision)scheduleBackup();if(tab===6&&document.activeElement?.tagName!=="INPUT")render();}
         }
       }
       async function restoreCloud(id) {
@@ -1831,14 +1738,15 @@
         for (let [k, line] of latest) {
           const part = JSON.parse(line[10]);
           data.names = JSON.parse(line[9]);
+          if (part.deleted) continue;
           if (part.row) data.rows[k] = part.row;
           if (part.draft) data.drafts[k] = part.draft;
         }
         install(data, { id, head });
       }
       function login(restoreId) {
-        if (busy) return;
-        const client = $("client").value.trim();
+        if(!isAdmin() || busy || !onlineSession || pendingState || cloudConflict) return toast("Najprej sinhroniziraj Firestore.");
+        const epoch=cloudEpoch, client = $("client").value.trim();
         if (!/^[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(client))
           return toast("Vpiši spletni ID odjemalca OAuth.");
         if (conf.id && conf.client !== client)
@@ -1851,6 +1759,7 @@
                 scope: "https://www.googleapis.com/auth/drive.file",
                 error_callback: () => toast("Prijava je bila prekinjena."),
                 callback: async (result) => {
+                  if(epoch!==cloudEpoch||!isAdmin())return;
                   if (!result.access_token)
                     return toast("Google ni odobril dostopa.");
                   token = result.access_token;
@@ -1859,7 +1768,7 @@
                   detail = "Google je povezan.";
                   try {
                     if (restoreId) await restoreCloud(restoreId);
-                    else if (!demo && keys().length) await backup();
+                    else if(!firstRun && keys().length) await backup();
                   } catch (e) {
                     toast(e.message);
                   }
@@ -1891,24 +1800,21 @@
           render();
         }
       });
-      document.addEventListener("click", (e) => {
+      document.addEventListener("click", async (e) => {
         const b = e.target.closest("button");
-        if (!b) return;
+        if (!b || b.disabled) return;
+        if(await cloudClick(b))return;
+        if(cloudPhase!=="ready")return;
         if (b.dataset.tab) return go(+b.dataset.tab, b.dataset.k);
+        if(cloudRole==="viewer"&&!["print","csv"].includes(b.id))return;
+        if(!canWrite()&& !["backup","status","print","csv","export"].includes(b.id))return;
         switch (b.id) {
           case "backup":
           case "status":
             go(6);
             break;
           case "start":
-            db = {
-              names: ["Stanovanje A", "Stanovanje B"],
-              rows: {},
-              drafts: {},
-            };
-            demo = false;
-            persist();
-            go(1, now);
+            if(firstRun&&confirm("Ustvarim prazen centralni arhiv? Obstoječi lokalni podatki ostanejo na napravi.")){db=blankState();if(persist())go(1,now);}
             break;
           case "close": {
             let r = row(current);
@@ -1925,6 +1831,7 @@
               )
             )
               return;
+            r.paymentStatus="confirmed";
             db.rows[current] = r;
             if (persist()) go(0);
             else delete db.rows[current];
@@ -1992,21 +1899,14 @@
             break;
           }
           case "unlink":
-            if (
-              !busy &&
-              confirm("Odklopim Google? Kopija ostane v tvojem Drivu.")
-            ) {
-              token = "";
-              conf = {};
-              clearTimeout(syncTimer);
-              localStorage.removeItem(storeKey + ".sync");
-              detail = "";
-              render();
+            if(!busy && confirm("Odklopim Google prijavo na tej napravi? Povezava do skupne kopije ostane.")){
+              token="";expiry=0;clearTimeout(syncTimer);detail="Google prijava je odklopljena.";render();
             }
             break;
         }
       });
       render();
+      startCloud();
     </script>
     <script>
       if ("serviceWorker" in navigator && location.protocol !== "file:") {
