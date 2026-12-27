@@ -2,7 +2,7 @@
 let cloudApi, account = null, cloudRole = null, cloudPhase = "loading", cloudMessage = "";
 let cloudEpoch = 0, cloudStops = [], baseRevision = null, pendingState = false;
 let cloudTimer, cloudJob = null, cloudConflict = null, backupSeed = null;
-let members = null, membersMessage = "", onlineSession = false, firstRun = false;
+let members = null, membersMessage = "", onlineSession = false, firstRun = false, verifyResult = "";
 const blankState = () => ({names:["Požrl","Sever"],rows:{},drafts:{}});
 const isAdmin = () => cloudPhase === "ready" && cloudRole === "admin";
 const canWrite = () => isAdmin() && !cloudConflict;
@@ -28,11 +28,12 @@ function clearCloudSession() {
   clearTimeout(cloudTimer); clearTimeout(syncTimer);
   account=null; cloudRole=null; cloudPhase="loading"; cloudMessage="";
   baseRevision=null; pendingState=false; cloudJob=null; cloudConflict=null; backupSeed=null;
-  onlineSession=false; firstRun=false; members=null; membersMessage="";
+  onlineSession=false; firstRun=false; members=null; membersMessage="";verifyResult="";
   db=blankState(); demo=false; tab=0; current=now; year=now.slice(0,4); metric=0;
   conf={}; token=""; expiry=0; detail=""; busy=false;
 }
 function applyCloudState(remote,selectLatest=false) {
+  verifyResult="";
   db=remote ? {...validate(remote.state), revision:remote.revision, changed:remote.state.changed} : blankState();
   if(cloudRole==="viewer") db.drafts={};
   baseRevision=remote?.revision??null;
@@ -72,7 +73,7 @@ function cloudWrite() {
     if(new TextEncoder().encode(JSON.stringify(next)).length>900000) throw Error("Arhiv presega omejitev te različice. Shrani JSON.");
     db=next;
     storeOutbox();
-    firstRun=false;pendingState=true;cloudMessage="";
+    firstRun=false;pendingState=true;cloudMessage="";verifyResult="";
     updateStatus();scheduleCloud(700);
     return true;
   } catch(e) {
@@ -254,8 +255,35 @@ async function refreshMembers() {
   const epoch=cloudEpoch;
   try{const list=await cloudApi.listViewers();if(epoch!==cloudEpoch)return;members=list;membersMessage="";if(tab===6)render();}catch(e){if(epoch===cloudEpoch){membersMessage=cloudError(e);if(tab===6)render();}}
 }
+// Compare the source file with an independent server read, not the local cache.
+function canonicalArchive(value) {
+  if(Array.isArray(value)) return value.map(canonicalArchive);
+  if(value && typeof value==="object") return Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonicalArchive(value[key])]));
+  return value;
+}
+async function verifyImport(file) {
+  if(!isAdmin()||!onlineSession||pendingState||cloudJob||cloudConflict) return toast("Najprej počakaj, da je Firestore sinhroniziran.");
+  const epoch=cloudEpoch;
+  try {
+    if(!file || file.size>5000000) throw Error("Izberi veljaven JSON arhiv do 5 MB.");
+    const source=validate(JSON.parse(await file.text()));
+    const remote=await cloudApi.read("admin");
+    if(epoch!==cloudEpoch)return;
+    if(!remote)throw Error("Centralni arhiv še ne obstaja.");
+    const actual=validate(remote.state),same=(a,b)=>JSON.stringify(canonicalArchive(a))===JSON.stringify(canonicalArchive(b));
+    let mismatches=[];
+    const ids=[...new Set([...Object.keys(source.rows),...Object.keys(source.drafts),...Object.keys(actual.rows),...Object.keys(actual.drafts)])].sort();
+    for(const k of ids) if(!same(source.rows[k]??null,actual.rows[k]??null)||!same(source.drafts[k]??null,actual.drafts[k]??null))mismatches.push(k);
+    const namesOk=same(source.names,actual.names);
+    verifyResult= !mismatches.length&&namesOk
+      ? "PREVERJENO: vseh "+ids.length+" obdobij, oba naziva gospodinjstev ter vsi podatki in podrobnosti so identični izbrani datoteki JSON. Brano neposredno iz Firestore."
+      : "RAZLIKA: "+mismatches.length+" obdobij se ne ujema"+(mismatches.length?": "+mismatches.join(", "):".")+(namesOk?"":" Tudi imeni gospodinjstev se razlikujeta.");
+    render();toast(verifyResult.split(":")[0]);
+  }catch(e){if(epoch===cloudEpoch){verifyResult="Preverjanje ni uspelo: "+cloudError(e);render();}}
+}
 async function cloudClick(b) {
   const id=b.id;
+  if(id==="verify-import"&&isAdmin()){const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.onchange=()=>verifyImport(input.files?.[0]);input.click();return true;}
   if(id==="auth-login") {
     if(!cloudApi){location.reload();return true}
     try{b.disabled=true;await cloudApi.login()}catch(e){cloudMessage=cloudError(e);cloudPhase=account?"error":"signedout";render();toast(cloudMessage)}finally{b.disabled=false}

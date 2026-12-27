@@ -1359,6 +1359,26 @@
           "</section>"
         );
       }
+      function historicalPanel(r,t) {
+        const h=r.historical;if(!h)return "";
+        const v=x=>x==null?"—":typeof x==="number"?fmt(x,0,9):esc(x);
+        const pct=x=>typeof x==="number"?fmt(x*100,0,6)+" %":"—";
+        let result="";
+        if(t===1){
+          const a=h.meterStart||[],b=h.meterEnd||[],cols=[4,5,6,10,12,14,16,18,20,22];
+          result+='<section class="box"><h2>Izvorni odčitki</h2>'+table(["Števec","Začetek","Konec"],cols.map((c,i)=>[esc(i===2?"Elektrika ET (stari števec)":meterName(i<2?i:i-1)),v(a[c]),v(b[c])]))+'</section>';
+        }
+        if(t===3&&r.factors)result+='<section class="box"><h2>Zgodovinski faktorji delitve TČ</h2>'+table(["Fiksno","Topla voda","Ogrevanje"],[r.factors.map(x=>typeof x==="number"?fmt(x,0,6)+" %":"—")])+'<p class="hint">Prikazane so izvorne vrednosti in dejanski zgodovinski rezultat, vključno z ročnimi popravki.</p></section>';
+        if(t===2&&r.billDetails){
+          const b=r.billDetails,e=b.electricity,w=b.water,g=b.waste,tel=b.telemach;
+          result+='<section class="box"><h2>Izvorne postavke računov</h2><p>'+esc(b.method||"")+'</p>'+table(["Storitev","Račun (€)"],service.map((s,i)=>[s,v(b.invoice?.[i])]))+
+          table(["Elektrika","Znesek / DDV"],[["Fiksno · nižji DDV",v(e.low)],["Nižji DDV",pct(e.vatLow)],["Fiksno · višji DDV",v(e.high)],["Višji DDV",pct(e.vatHigh)],["Fiksno z DDV",v(e.fixedGross)],["Po porabi brez DDV",v(e.variable)],["DDV po porabi",pct(e.vatUse)],["Po porabi z DDV",v(e.variableGross)]])+
+          table(["Drugi računi","Izvorna vrednost"],[["Voda · fiksno",v(w.fixed)],["Voda · po porabi",v(w.variable)],["Voda · delež Požrl",pct(w.shareP)],["Smeti · fiksno",v(g.fixed)],["Smeti · po porabi",v(g.variable)],["Smeti · delež Požrl",pct(g.shareP)],["Telemach · naročnina",v(tel.subscription)],["Telemach · dodatna poraba",v(tel.extra)],["Telemach · delež dodatne porabe Požrl",pct(tel.shareP)]])+'</section>';
+        }
+        if(t===2&&Array.isArray(h.networkTariff))result+='<section class="box"><h2>Analiza omrežnine – izvorni podatki</h2>'+table(["Poraba (kWh)","Strošek (€)","€/kWh"],[h.networkTariff.map(v)])+'</section>';
+        if(t===0&&h.invoices?.url&&/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(h.invoices.url))result+='<section class="box"><h2>Izvorni računi</h2><a href="'+esc(h.invoices.url)+'" target="_blank" rel="noopener">Odpri mapo na Google Drive ('+Number(h.invoices.files?.length||0)+' datotek)</a></section>';
+        return result;
+      }
       function render() {
         if (cloudGate()) return;
         if (cloudRole==="viewer" && tab===6) tab=0;
@@ -1436,6 +1456,7 @@
         }
         if (tab === 0 && locked && isAdmin() && !cloudConflict)
           part += '<section class="row"><button id="paid-toggle">'+(r.paymentStatus==="paid"?"Označi kot neplačano":"Označi kot plačano")+'</button></section>';
+        if (locked && tab<=3) part+=historicalPanel(r,tab);
         if (tab === 4) part = trends();
         if (tab === 5) part = archive();
         if (tab === 6) {
@@ -1536,7 +1557,7 @@
           (demo
             ? ""
             : '<button id="export">Shrani JSON</button><button id="csv">Izvozi CSV</button>') +
-          "</div></section>" +
+          '</div><button id="verify-import">Preveri uvoz iz Firestore</button><p class="hint">Izberi prvotni JSON. Aplikacija ga bo primerjala z neposrednim branjem Firestore brez spreminjanja podatkov.</p>'+(verifyResult?'<p class="notice">'+esc(verifyResult)+'</p>':'')+"</section>" +
           (!firstRun
             ? '<section class="box"><h2>Gospodinjstvi</h2><div class="fields">' +
               names()
