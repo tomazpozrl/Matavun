@@ -617,6 +617,9 @@
       .invoice-import .scroll td:first-child{min-width:135px}
       .invoice-import .table-input{min-width:70px;max-width:110px}
       .invoice-import .notice{margin:12px 0}
+      .meter-import .meter-import-preview{margin-top:14px}
+      .meter-import .meter-warning{color:#985022}
+      .meter-import input[type="date"].table-input{min-width:125px}
     </style>
   </head>
   <body>
@@ -967,7 +970,7 @@
       function go(t, k = current) {
         if (!Number.isInteger(t) || t<0 || t>SETTINGS || cloudPhase!=="ready" || !validKey(k) || (cloudRole==="viewer" && t===SETTINGS)) return;
         if (firstRun && t!==SETTINGS) {tab=0;render();return;}
-        if(current!==k)invoiceImport=blankInvoiceImport();
+        if(current!==k){invoiceImport=blankInvoiceImport();meterImport=blankMeterImport();}
         tab = t;
         current = k;
         year = k.slice(0, 4);
@@ -1190,6 +1193,141 @@
       function usageFmt(v,u){return finite(v)?fmt(v,0,3)+" "+u:"—";}
       function inputCell(id,value){return '<input class="table-input" aria-label="'+esc(id)+'" data-field="'+esc(id)+'" inputmode="decimal" value="'+esc(value??"")+'">';}
       function readingValue(m,i){return fmt(m,0,3);}
+      // The photograph is interpreted in ChatGPT; this screen only accepts
+      // a proposed final reading. Preview state is in memory until approval.
+      const meterImportIds=["date",...meters.map((_,i)=>"r"+i)];
+      const meterImportLabel=id=>id==="date"?"Datum končnega odčitka":meterName(Number(id.slice(1)));
+      const meterImportUnit=id=>id==="date"?"":unit(Number(id.slice(1)));
+      const blankMeterImport=()=>({text:"",rows:null,notes:[],error:"",paste:false});
+      let meterImport=blankMeterImport();
+      const meterImportAllowed=()=>canWrite()&&tab===1&&!db.rows[current]&&!Object.keys(db.rows).some(k=>k>current);
+      const meterPrior=(period,id)=>{
+        const prev=db.rows[shift(period,-1)];
+        if(id==="date")return prev?.date??null;
+        const i=Number(id.slice(1));
+        return numeric(prev?.readings?.[i])??numeric(num(draft(period)["start"+i]));
+      };
+      function meterImportValue(x,id){
+        if(id==="date"){
+          if(typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x))throw Error("Datum mora biti v obliki LLLL-MM-DD.");
+          const parsed=new Date(x+"T12:00:00Z");
+          if(!finite(parsed.getTime())||parsed.toISOString().slice(0,10)!==x)throw Error("Datum odčitka ni veljaven.");
+          return x;
+        }
+        if(typeof x!=="number"&&!(typeof x==="string"&&/^\d+(?:[.,]\d+)?$/.test(x.trim())))throw Error("Neveljavna vrednost: "+meterImportLabel(id)+".");
+        const n=num(x);
+        if(!valid(n))throw Error("Vrednost zunaj dovoljenega obsega: "+meterImportLabel(id)+".");
+        return String(n);
+      }
+      function meterImportPrompt(){
+        return 'Razberi ročno zapisane odčitke števcev (fotografija ali sken) za mesečni obračun Matavun '+current+'. Vrni JSON v obliki {"format":"matavun-meter-v1","month":"'+current+'","values":{},"sources":{},"notes":[]}. Polja:\n'+
+          meterImportIds.map(id=>id+': '+meterImportLabel(id)+(id==="date"?" (LLLL-MM-DD)":' ('+meterImportUnit(id)+')')).join('\n')+
+          '\nVpiši izključno dejanska končna stanja števcev, ne mesečne porabe ali razlik. Datum samo, če je zapisan ali ga uporabnik potrdi. Ohrani decimalna mesta in pravilno mersko enoto; ne zamenjaj stanovanja, VT/MT ali števcev. Če pripadnost števcu, cifra, decimalna vejica ali enota ni jasna, uporabi null ali izpusti polje; ne ugibaj. V sources navedi zapis ali mesto na fotografiji, v notes nejasnosti ali manjkajoče odčitke. Ne spreminjaj prejšnjih stanj, popravkov porabe, faktorjev TČ, računov ali drugih podatkov. Vse predloge bom preveril in potrdil.';
+      }
+      function meterImportWarning(id,value,period=current){
+        const prev=meterPrior(period,id);
+        if(id==="date")return prev&&value<=prev?"Datum ni po prejšnjem odčitku. Preveri.":"";
+        return finite(prev)&&num(value)<prev?"Nižje od prejšnjega stanja. Preveri zapis ali menjavo števca.":"";
+      }
+      function parseMeterImport(text,period=current){
+        if(typeof text!=="string"||text.length>150000)throw Error("Največja velikost predloga je 150 kB.");
+        const cleaned=text.trim().replace(/^\uFEFF/,"").replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");
+        let p;try{p=JSON.parse(cleaned)}catch{throw Error("Predlog ni veljaven JSON. Prilepi celoten odgovor oziroma naloži datoteko .json.");}
+        if(!p||Array.isArray(p)||p.format!=="matavun-meter-v1"||!validKey(p.month))throw Error("Datoteka ni predlog odčitkov Matavun (matavun-meter-v1).");
+        if(p.month!==period)throw Error("Predlog velja za "+month(p.month)+", izbran je "+month(period)+". Izberi ustrezen mesec.");
+        if(!p.values||typeof p.values!=="object"||Array.isArray(p.values))throw Error("Manjka seznam odčitkov values.");
+        const old=draft(period),rows=[];
+        for(const id of Object.keys(p.values)){
+          if(!meterImportIds.includes(id))throw Error("Nedovoljena postavka v predlogu: "+id.slice(0,100)+".");
+          if(p.values[id]===null)continue;
+          const value=meterImportValue(p.values[id],id),prev=old[id],source=p.sources?.[id],warning=meterImportWarning(id,value,period);
+          const matches=id==="date"?String(prev??"")===value:num(prev)===num(value);
+          rows.push({id,value,old:prev??"",prior:meterPrior(period,id),source:typeof source==="string"?source.slice(0,400):"",warning,selected:!warning&&((prev==null||String(prev).trim()==="")||matches)});
+        }
+        if(!rows.length)throw Error("Predlog ne vsebuje nobenega razbranega odčitka. Manjkajoče podatke vnesi ročno.");
+        rows.sort((a,b)=>meterImportIds.indexOf(a.id)-meterImportIds.indexOf(b.id));
+        const notes=Array.isArray(p.notes)?p.notes.filter(x=>typeof x==="string").slice(0,30).map(s=>s.slice(0,500)):[];
+        return {rows,notes};
+      }
+      function prepareMeterImport(text){
+        if(!meterImportAllowed())return;
+        meterImport.text=text;meterImport.error="";meterImport.rows=null;meterImport.notes=[];meterImport.paste=true;
+        try{Object.assign(meterImport,parseMeterImport(text));}catch(e){meterImport.error=e.message;}
+        render();
+      }
+      function meterImportDisplay(id,value){
+        if(id==="date")return dateSl(value)||"—";
+        return finite(num(value))?fmt(num(value),0,6)+" "+meterImportUnit(id):"—";
+      }
+      function meterImportPanel(){
+        if(!meterImportAllowed())return "";
+        const st=meterImport;
+        const preview=st.rows?'<div class="meter-import-preview"><h3>Preveri predlagana stanja</h3><p class="hint">Primerjaj s fotografijo. Predlog lahko spremeniš ali odkljukaš. Nižja stanja in drugačne že vpisane vrednosti niso izbrane samodejno.</p>'+
+          table(["Števec / vir","Prejšnji odčitek","Vpisano","Predlog","Prenesi"],st.rows.map(r=>[
+            esc(meterImportLabel(r.id))+(r.source?'<small class="row-detail">'+esc(r.source)+'</small>':"")+(r.warning?'<small class="row-detail meter-warning">'+esc(r.warning)+'</small>':""),
+            meterImportDisplay(r.id,r.prior),meterImportDisplay(r.id,r.old),
+            '<input class="table-input" '+(r.id==="date"?'type="date"':'inputmode="decimal"')+' aria-label="'+esc(meterImportLabel(r.id))+'" data-meter-import-value="'+r.id+'" value="'+esc(r.value)+'"> '+meterImportUnit(r.id),
+            '<input type="checkbox" class="invoice-check" aria-label="Prenesi '+esc(meterImportLabel(r.id))+'" data-meter-import-check="'+r.id+'" '+(r.selected?"checked":"")+'>'
+          ]))+
+          (st.notes.length?'<div class="notice"><b>Opombe iz razbiranja</b><ul>'+st.notes.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul></div>':"")+
+          '<div class="tabs"><button class="primary" id="meter-import-apply">Potrdi izbrane in shrani osnutek</button><button id="meter-import-cancel">Zavrzi predlog</button></div><p class="hint">Šele po tvoji potrditvi se izbrane vrednosti vpišejo v osnutek in sinhronizirajo v Firestore. Mesečni obračun še ni zaključen.</p></div>':"";
+        return '<section class="box invoice-import meter-import"><h2>Uvoz odčitkov s fotografije</h2><p>Naloži fotografijo ročno zapisanih stanj v ChatGPT. Tukaj naloži razbrane podatke kot JSON ali jih prilepi in potrdi.</p>'+
+          '<div class="tabs"><button id="meter-import-file">Naloži JSON</button><button id="meter-import-paste">'+(st.paste?"Skrij polje JSON":"Prilepi JSON")+'</button><button id="meter-import-copy">Kopiraj navodila za ChatGPT</button></div>'+
+          '<details class="meter-import-prompt"><summary>Navodila za razbiranje · '+esc(month(current))+'</summary><textarea readonly aria-label="Navodila za ChatGPT" rows="7">'+esc(meterImportPrompt())+'</textarea></details>'+
+          (st.paste?'<label>Predlog JSON<textarea id="meter-import-text" rows="4" placeholder="Prilepi predlog matavun-meter-v1">'+esc(st.text)+'</textarea></label><div class="tabs"><button id="meter-import-preview">Preveri predlog</button></div>':"")+
+          (st.error?'<p class="error" role="alert">'+esc(st.error)+'</p>':"")+
+          preview+'</section>';
+      }
+      async function meterImportClick(id){
+        if(!["meter-import-file","meter-import-paste","meter-import-copy","meter-import-preview","meter-import-apply","meter-import-cancel"].includes(id))return false;
+        if(!meterImportAllowed())return true;
+        if(id==="meter-import-file"){
+          const input=document.createElement("input"),epoch=cloudEpoch,k=current;
+          input.type="file";input.accept=".json,application/json";
+          input.onchange=async()=>{
+            const file=input.files?.[0];if(!file)return;
+            if(epoch!==cloudEpoch||k!==current||!meterImportAllowed())return;
+            try{
+              if(file.size>150000)throw Error("Največja velikost predloga je 150 kB.");
+              const value=await file.text();
+              if(epoch===cloudEpoch&&k===current&&meterImportAllowed())prepareMeterImport(value);
+            }catch(e){if(epoch===cloudEpoch&&k===current&&meterImportAllowed()){meterImport.error=e.message;meterImport.rows=null;render();}}
+          };input.click();return true;
+        }
+        if(id==="meter-import-paste"){meterImport.paste=!meterImport.paste;render();return true;}
+        if(id==="meter-import-copy"){
+          try{await navigator.clipboard.writeText(meterImportPrompt());toast("Navodila so kopirana. Prilepi jih v klepet s fotografijo.");}
+          catch{const d=document.querySelector(".meter-import-prompt");if(d)d.open=true;toast("Označi in kopiraj besedilo navodil.");}
+          return true;
+        }
+        if(id==="meter-import-preview"){prepareMeterImport(meterImport.text);return true;}
+        if(id==="meter-import-cancel"){meterImport=blankMeterImport();render();return true;}
+        if(id==="meter-import-apply"){
+          if(!meterImport.rows)return true;
+          const old=db.drafts[current],original=draft(current),next={...original};
+          try{
+            const selected=meterImport.rows.filter(r=>r.selected),warnings=[];
+            if(!selected.length)throw Error("Izberi vsaj en odčitek.");
+            for(const r of selected){
+              if(String(original[r.id]??"")!==String(r.old??"")||meterPrior(current,r.id)!==r.prior)throw Error("Obrazec ali prejšnji odčitek se je medtem spremenil. Ponovno preveri predlog.");
+              const value=meterImportValue(r.value,r.id),warning=meterImportWarning(r.id,value);
+              if(r.id==="date"&&warning)throw Error("Datum mora biti po prejšnjem odčitku.");
+              if(warning)warnings.push(meterImportLabel(r.id));
+              next[r.id]=value;
+            }
+            if(warnings.length&&!confirm("Naslednja stanja so nižja od prejšnjih: "+warnings.join(", ")+". Ali si preveril menjavo števca oziroma pravilnost zapisa?"))return true;
+            db.drafts[current]=next;
+            if(!persist()){
+              if(old)db.drafts[current]=old;else delete db.drafts[current];
+              throw Error("Predloga ni bilo mogoče shraniti. Odčitki niso preneseni.");
+            }
+            meterImport=blankMeterImport();render();toast("Prenesenih "+selected.length+" podatkov v osnutek. Preveri porabo.");
+          }catch(e){meterImport.error=e.message;render();}
+          return true;
+        }
+        return true;
+      }
+
       function readings(r, locked) {
         const d=draft(current), prior=db.rows[shift(current,-1)];
         const a=r.historical?.meterStart,b=r.historical?.meterEnd;
@@ -1206,7 +1344,7 @@
           lines.splice(2,0,["Elektrika ET (stari števec)",fmt(numeric(a?.[6])),fmt(numeric(b?.[6])),usageFmt(et,"kWh")]);
         }
         lines.splice(locked&&(finite(a?.[6])||finite(b?.[6]))?3:2,0,["<b>Elektrika skupaj</b>","—","—",'<b id="meter-total">'+usageFmt(r.total,"kWh")+'</b>',...(!locked?["—"]:[])]);
-        let html='<section class="box"><div class="row"><h2>'+ (locked?"Odčitek"+(dateSl(r.date)?" · "+esc(dateSl(r.date)):""):"Stanja števcev")+'</h2>'+
+        let html=(locked?"":meterImportPanel())+'<section class="box"><div class="row"><h2>'+ (locked?"Odčitek"+(dateSl(r.date)?" · "+esc(dateSl(r.date)):""):"Stanja števcev")+'</h2>'+
           (locked?"":field("date","Datum končnega odčitka",d.date,"date"))+'</div>'+
           (locked?"":'<p class="hint">Ob menjavi števca vpiši dejansko porabo v stolpec Popravek. Tabelo lahko pomikaš vodoravno.</p>')+
           table(["Števec","Začetek","Konec","Poraba",...(!locked?["Popravek"]:[])],lines)+'</section>';
@@ -1979,12 +2117,15 @@
       }
       $("app").addEventListener("input", (e) => {
         const t=e.target;
+        if(t.id==="meter-import-text"){meterImport.text=t.value;meterImport.rows=null;meterImport.error="";const preview=document.querySelector(".meter-import-preview");if(preview)preview.hidden=true;return;}
+        if(t.dataset.meterImportValue){const r=meterImport.rows?.find(x=>x.id===t.dataset.meterImportValue);if(r)r.value=t.value;return;}
         if(t.id==="invoice-text"){invoiceImport.text=t.value;invoiceImport.rows=null;invoiceImport.error="";const preview=document.querySelector(".invoice-preview");if(preview)preview.hidden=true;return;}
         if(t.dataset.invoiceValue){const r=invoiceImport.rows?.find(x=>x.id===t.dataset.invoiceValue);if(r)r.value=t.value;return;}
         saveInput(t);
       });
       $("app").addEventListener("change", (e) => {
         let t = e.target;
+        if(t.dataset.meterImportCheck){const r=meterImport.rows?.find(x=>x.id===t.dataset.meterImportCheck);if(r)r.selected=t.checked;return;}
         if(t.dataset.invoiceCheck){const r=invoiceImport.rows?.find(x=>x.id===t.dataset.invoiceCheck);if(r)r.selected=t.checked;return;}
         if (t.id === "period") go(tab, t.value);
         if (t.id==="trend-type"){trend.type=t.value;trend.id=t.value==="cost"?"cost-all":"elec";render();}
@@ -2003,6 +2144,7 @@
         }
         if(cloudRole==="viewer"&&!["print","csv"].includes(b.id))return;
         if(!canWrite()&& !["backup","status","print","csv","export"].includes(b.id))return;
+        if(await meterImportClick(b.id))return;
         if(await invoiceClick(b.id))return;
         switch (b.id) {
           case "backup":
