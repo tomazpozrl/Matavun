@@ -611,6 +611,12 @@
       .scroll td:not(:first-child),.scroll th:not(:first-child){white-space:nowrap}
       @media(max-width:1100px){header>div{flex-wrap:wrap;gap:3px;padding-top:8px}nav{order:3;flex:0 0 100%;overflow:auto;justify-content:flex-start;padding:4px 0 9px}nav button{flex:0 0 auto;white-space:nowrap}}
       @media(max-width:440px){.stat-cards{gap:5px}.stat-cards>div{padding:10px 6px}.stat-cards small{font-size:11px}.row-detail{font-size:10px}}
+      .invoice-import textarea{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;color:inherit;background:#f8fbf9;resize:vertical;margin:8px 0}
+      .invoice-import label,.invoice-import .invoice-preview{margin-top:14px}
+      .invoice-import .invoice-check{width:20px;height:20px;accent-color:var(--p);min-width:0;padding:0}
+      .invoice-import .scroll td:first-child{min-width:135px}
+      .invoice-import .table-input{min-width:70px;max-width:110px}
+      .invoice-import .notice{margin:12px 0}
     </style>
   </head>
   <body>
@@ -961,6 +967,7 @@
       function go(t, k = current) {
         if (!Number.isInteger(t) || t<0 || t>SETTINGS || cloudPhase!=="ready" || !validKey(k) || (cloudRole==="viewer" && t===SETTINGS)) return;
         if (firstRun && t!==SETTINGS) {tab=0;render();return;}
+        if(current!==k)invoiceImport=blankInvoiceImport();
         tab = t;
         current = k;
         year = k.slice(0, 4);
@@ -1269,9 +1276,131 @@
           '</section>'+
           (!locked&&canWrite()?'<section class="row"><button class="primary" id="close" '+(errs.length||!r.cost?"disabled":"")+'>Potrdi obračun</button></section>':"");
       }
+      // The assistant reads invoice attachments in ChatGPT; only reviewed numeric
+      // suggestions are imported here. No invoice or AI credentials leave this app.
+      const invoiceFields=Object.freeze({
+        e:["Elektrika · račun z DDV","€"],
+        low:["Elektrika · fiksno, nižji DDV (brez DDV)","€"],
+        high:["Elektrika · fiksno, višji DDV (brez DDV)","€"],
+        variable:["Elektrika · po porabi (brez DDV)","€"],
+        vatLow:["Elektrika · nižja stopnja DDV","%"],
+        vatHigh:["Elektrika · višja stopnja DDV","%"],
+        vatUse:["Elektrika · DDV pri porabi","%"],
+        water:["Vodovod · račun z DDV","€"],
+        wFixed:["Vodovod · fiksni del z DDV","€"],
+        wUsed:["Vodovod · del po porabi z DDV","€"],
+        waste:["Smeti · račun z DDV","€"],
+        tel:["Telemach · račun z DDV","€"],
+        subscription:["Telemach · naročnina z DDV","€"],
+        extra:["Telemach · dodatna poraba z DDV","€"]
+      });
+      const blankInvoiceImport=()=>({text:"",rows:null,notes:[],error:"",paste:false});
+      let invoiceImport=blankInvoiceImport();
+      const invoiceAllowed=()=>canWrite()&&tab===2&&!db.rows[current]&&!Object.keys(db.rows).some(k=>k>current);
+      const invoiceNumber=(x,id)=>{
+        if(typeof x!=="number"&&!(typeof x==="string"&&/^\d+(?:[.,]\d+)?$/.test(x.trim())))throw Error("Neveljavna vrednost: "+invoiceFields[id][0]+".");
+        const n=num(x);
+        if(!valid(n)||(invoiceFields[id][1]==="%"&&n>100))throw Error("Vrednost zunaj dovoljenega obsega: "+invoiceFields[id][0]+".");
+        return n;
+      };
+      function invoicePrompt(){
+        return 'Razberi priložene račune za mesečni obračun Matavun za '+current+'. Vrni JSON v obliki {"format":"matavun-invoice-v1","month":"'+current+'","values":{},"sources":{},"notes":[]}. Ključi in pomen (zneski EUR, DDV v odstotkih):\n'+
+          Object.entries(invoiceFields).map(([k,[label,unit]])=>k+': '+label+' ('+unit+')').join('\n')+
+          '\nPri elektriki razvrsti postavke na fiksne mesečne in odvisne od porabe, pri fiksnih loči nižjo in višjo stopnjo DDV. Upoštevaj vse postavke, popuste in zaokroževanje; primerjaj vsoto z računom. Ne uporabi podatkov iz drugega obračunskega meseca. Za nejasno ali manjkajočo vrednost uporabi null ali izpusti ključ; 0 vpiši samo, če je dejansko potrjena ničla ali je odsotnost postavke zanesljiva. V sources navedi stran/vrstico računa ali kratek opis izračuna za posamezni ključ. V notes navedi neskladja, nejasnosti, različne stopnje DDV po porabi ali manjkajoče račune. Ne ugibaj. Ne spreminjaj delilnih faktorjev, odčitkov, števila oseb ali nakazila. Vrednosti bom pred uvozom preveril.';
+      }
+      function parseInvoiceImport(text,period=current){
+        if(typeof text!=="string"||text.length>150000)throw Error("Največja velikost predloga je 150 kB.");
+        const cleaned=text.trim().replace(/^\uFEFF/,"").replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");
+        let p;try{p=JSON.parse(cleaned)}catch{throw Error("Predlog ni veljaven JSON. Prilepi celoten odgovor oziroma naloži datoteko .json.");}
+        if(!p||Array.isArray(p)||p.format!=="matavun-invoice-v1"||!validKey(p.month))throw Error("Datoteka ni predlog računov Matavun (matavun-invoice-v1).");
+        if(p.month!==period)throw Error("Predlog velja za "+month(p.month)+", izbran je "+month(period)+". Izberi ustrezen mesec.");
+        if(!p.values||typeof p.values!=="object"||Array.isArray(p.values))throw Error("Manjka seznam postavk values.");
+        const values=p.values,rows=[],old=draft(period);
+        for(const id of Object.keys(values)){
+          if(!Object.hasOwn(invoiceFields,id))throw Error("Nedovoljena postavka v predlogu: "+id.slice(0,100)+".");
+          if(values[id]===null)continue;
+          const n=invoiceNumber(values[id],id),prev=old[id],source=p.sources?.[id];
+          rows.push({id,value:String(n),old:prev??"",source:typeof source==="string"?source.slice(0,400):"",selected:!finite(num(prev))||num(prev)===n});
+        }
+        if(!rows.length)throw Error("Predlog ne vsebuje nobene razbrane številke. Manjkajoče podatke vnesi ročno.");
+        rows.sort((a,b)=>Object.keys(invoiceFields).indexOf(a.id)-Object.keys(invoiceFields).indexOf(b.id));
+        const notes=Array.isArray(p.notes)?p.notes.filter(x=>typeof x==="string").slice(0,30).map(s=>s.slice(0,500)):[];
+        return {rows,notes};
+      }
+      function prepareInvoiceImport(text){
+        if(!invoiceAllowed())return;
+        invoiceImport.text=text;invoiceImport.error="";invoiceImport.rows=null;invoiceImport.notes=[];invoiceImport.paste=true;
+        try{Object.assign(invoiceImport,parseInvoiceImport(text));}catch(e){invoiceImport.error=e.message;}
+        render();
+      }
+      function invoicePanel(){
+        if(!invoiceAllowed())return "";
+        const st=invoiceImport;
+        const preview=st.rows?'<div class="invoice-preview"><h3>Preveri predlagane postavke</h3><p class="hint">Spremeni številke ali odkljukaj postavke, ki jih ne želiš prenesti. Različne že vpisane vrednosti niso izbrane samodejno.</p>'+
+          table(["Postavka / vir","Trenutno","Predlog","Prenesi"],st.rows.map(r=>[
+            esc(invoiceFields[r.id][0])+(r.source?'<small class="row-detail">'+esc(r.source)+'</small>':""),
+            finite(num(r.old))?fmt(num(r.old),0,6)+" "+invoiceFields[r.id][1]:"—",
+            '<input class="table-input" inputmode="decimal" aria-label="'+esc(invoiceFields[r.id][0])+'" data-invoice-value="'+r.id+'" value="'+esc(r.value)+'"> '+invoiceFields[r.id][1],
+            '<input type="checkbox" class="invoice-check" aria-label="Prenesi '+esc(invoiceFields[r.id][0])+'" data-invoice-check="'+r.id+'" '+(r.selected?"checked":"")+'>'
+          ]))+
+          (st.notes.length?'<div class="notice"><b>Opombe iz razbiranja</b><ul>'+st.notes.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul></div>':"")+
+          '<div class="tabs"><button class="primary" id="invoice-apply">Potrdi izbrane in predizpolni</button><button id="invoice-cancel">Zavrzi predlog</button></div><p class="hint">Šele nato preveri obrazce in potrdi mesečni obračun. Neizbrane in manjkajoče postavke ostanejo nespremenjene.</p></div>':"";
+        return '<section class="box invoice-import"><h2>Uvoz podatkov z računov</h2><p>Naloži fotografije ali PDF računov v ChatGPT. Ko dobiš razbrane podatke, tukaj naloži JSON ali ga prilepi in preveri številke.</p>'+
+          '<div class="tabs"><button id="invoice-file">Naloži JSON</button><button id="invoice-paste">'+(st.paste?"Skrij polje JSON":"Prilepi JSON")+'</button><button id="invoice-copy">Kopiraj navodila za ChatGPT</button></div>'+
+          '<details class="invoice-prompt"><summary>Navodila za razbiranje · '+esc(month(current))+'</summary><textarea readonly aria-label="Navodila za ChatGPT" rows="6">'+esc(invoicePrompt())+'</textarea></details>'+
+          (st.paste?'<label>Predlog JSON<textarea id="invoice-text" rows="4" placeholder="Prilepi predlog matavun-invoice-v1">'+esc(st.text)+'</textarea></label><div class="tabs"><button id="invoice-preview">Preveri predlog</button></div>':"")+
+          (st.error?'<p class="error" role="alert">'+esc(st.error)+'</p>':"")+
+          preview+'</section>';
+      }
+      async function invoiceClick(id){
+        if(!["invoice-file","invoice-paste","invoice-copy","invoice-preview","invoice-apply","invoice-cancel"].includes(id))return false;
+        if(!invoiceAllowed())return true;
+        if(id==="invoice-file"){
+          const input=document.createElement("input"),epoch=cloudEpoch,k=current;
+          input.type="file";input.accept=".json,application/json";
+          input.onchange=async()=>{
+            const file=input.files?.[0];if(!file)return;
+            if(epoch!==cloudEpoch||k!==current||!invoiceAllowed())return;
+            try{
+              if(file.size>150000)throw Error("Največja velikost predloga je 150 kB.");
+              const value=await file.text();
+              if(epoch===cloudEpoch&&k===current&&invoiceAllowed())prepareInvoiceImport(value);
+            }catch(e){if(epoch===cloudEpoch&&k===current&&invoiceAllowed()){invoiceImport.error=e.message;invoiceImport.rows=null;render();}}
+          };input.click();return true;
+        }
+        if(id==="invoice-paste"){invoiceImport.paste=!invoiceImport.paste;render();return true;}
+        if(id==="invoice-copy"){
+          try{await navigator.clipboard.writeText(invoicePrompt());toast("Navodila so kopirana. Prilepi jih v klepet z računi.");}
+          catch{const d=document.querySelector(".invoice-prompt");if(d)d.open=true;toast("Označi in kopiraj besedilo navodil.");}
+          return true;
+        }
+        if(id==="invoice-preview"){prepareInvoiceImport(invoiceImport.text);return true;}
+        if(id==="invoice-cancel"){invoiceImport=blankInvoiceImport();render();return true;}
+        if(id==="invoice-apply"){
+          if(!invoiceImport.rows)return true;
+          const old=db.drafts[current],original=draft(current),next={...original};
+          try{
+            const selected=invoiceImport.rows.filter(r=>r.selected);
+            if(!selected.length)throw Error("Izberi vsaj eno postavko.");
+            for(const r of selected){
+              if(String(original[r.id]??"")!==String(r.old??""))throw Error("Obrazec je medtem spremenjen. Ponovno preveri predlog.");
+              next[r.id]=String(invoiceNumber(r.value,r.id));
+            }
+            db.drafts[current]=next;
+            if(!persist()){
+              if(old)db.drafts[current]=old;else delete db.drafts[current];
+              throw Error("Predloga ni bilo mogoče shraniti. Podatki niso preneseni.");
+            }
+            invoiceImport=blankInvoiceImport();render();toast("Prenesenih "+selected.length+" postavk v osnutek. Preveri obračun.");
+          }catch(e){invoiceImport.error=e.message;render();}
+          return true;
+        }
+        return true;
+      }
+
       function bills(r,locked) {
         if(locked)return billBreakdown(r,true);
-        return group("Elektrika · Gen-I",{e:"Račun z DDV (€)",low:"Fiksno brez DDV · nižja (€)",high:"Fiksno brez DDV · višja (€)",variable:"Po porabi brez DDV (€)",vatLow:"Nižja stopnja (%)",vatHigh:"Višja stopnja (%)",vatUse:"DDV pri porabi (%)"})+
+        return invoicePanel()+group("Elektrika · Gen-I",{e:"Račun z DDV (€)",low:"Fiksno brez DDV · nižja (€)",high:"Fiksno brez DDV · višja (€)",variable:"Po porabi brez DDV (€)",vatLow:"Nižja stopnja (%)",vatHigh:"Višja stopnja (%)",vatUse:"DDV pri porabi (%)"})+
           group("Vodovod",{water:"Račun (€)",wFixed:"Fiksno (€)",wUsed:"Po porabi (€)",waterShare:"Delež porabe · "+db.names[0]+" (%)"})+
           group("Odvoz smeti",{waste:"Račun (€)",personsP:"Število oseb · "+db.names[0],personsS:"Število oseb · "+db.names[1]})+
           group("Telemach",{tel:"Račun (€)",subscription:"Naročnina (€)",extra:"Dodatna poraba (€)",extraP:"Delež dodatne porabe · "+db.names[0]+" (%)"})+
@@ -1848,9 +1977,15 @@
         s.onerror = () => toast("Google prijave ni mogoče naložiti.");
         document.head.append(s);
       }
-      $("app").addEventListener("input", (e) => saveInput(e.target));
+      $("app").addEventListener("input", (e) => {
+        const t=e.target;
+        if(t.id==="invoice-text"){invoiceImport.text=t.value;invoiceImport.rows=null;invoiceImport.error="";const preview=document.querySelector(".invoice-preview");if(preview)preview.hidden=true;return;}
+        if(t.dataset.invoiceValue){const r=invoiceImport.rows?.find(x=>x.id===t.dataset.invoiceValue);if(r)r.value=t.value;return;}
+        saveInput(t);
+      });
       $("app").addEventListener("change", (e) => {
         let t = e.target;
+        if(t.dataset.invoiceCheck){const r=invoiceImport.rows?.find(x=>x.id===t.dataset.invoiceCheck);if(r)r.selected=t.checked;return;}
         if (t.id === "period") go(tab, t.value);
         if (t.id==="trend-type"){trend.type=t.value;trend.id=t.value==="cost"?"cost-all":"elec";render();}
         const fields={"trend-metric":"id","trend-scope":"scope","trend-from":"from","trend-to":"to","trend-unit":"unit","trend-compare":"compare"};
@@ -1868,6 +2003,7 @@
         }
         if(cloudRole==="viewer"&&!["print","csv"].includes(b.id))return;
         if(!canWrite()&& !["backup","status","print","csv","export"].includes(b.id))return;
+        if(await invoiceClick(b.id))return;
         switch (b.id) {
           case "backup":
           case "status":
