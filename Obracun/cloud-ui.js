@@ -30,7 +30,7 @@ function clearCloudSession() {
   baseRevision=null; pendingState=false; cloudJob=null; cloudConflict=null; backupSeed=null;
   onlineSession=false; firstRun=false; members=null; membersMessage="";verifyResult="";
   db=blankState(); demo=false; tab=0; current=now; year=now.slice(0,4); metric=0; trend={type:"cost",id:"cost-all",from:"",to:"",unit:"month",scope:"0",compare:"none"}; statsScope="0"; invoiceImport=blankInvoiceImport(); meterImport=blankMeterImport();
-  conf={}; token=""; expiry=0; detail=""; busy=false;
+  conf={}; token=""; expiry=0; detail=""; busy=false; plus=blankPlus();
 }
 function applyCloudState(remote,selectLatest=false) {
   verifyResult="";
