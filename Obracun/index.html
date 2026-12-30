@@ -647,6 +647,74 @@
       .wizard{margin-bottom:15px}
       @media(max-width:480px){.plus-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.plus-grid .box{padding:10px}.plus-kpi .big{font-size:20px}.plus-kpi small{font-size:12px}.nav-line button{padding:8px 9px}.plus-alert p{font-size:13px}}
       @media print{.box:has(.print-report){break-inside:auto;border:0;padding:0}.print-report .scroll{overflow:visible}.print-report table{break-inside:auto}.print-report tr{break-inside:avoid}.print-report h3{break-after:avoid}}
+      body{background:#f4f7f5;--line:#dce7e1}
+      header>div{flex-wrap:nowrap;gap:24px;padding-top:0;min-height:68px}
+      header nav{display:flex;order:0;flex:1;align-items:center;gap:4px;padding:0;position:relative;overflow:visible}
+      .nav-group{position:relative;margin:0}
+      .nav-group summary{cursor:pointer;list-style:none;padding:10px 12px;color:#d4e8df;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
+      .nav-group summary::-webkit-details-marker{display:none}
+      .nav-group summary:after{content:"";display:inline-block;width:5px;height:5px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:0 2px 3px 9px}
+      .nav-group[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+      .nav-group[open] summary,.nav-group summary.active,.nav-group summary:hover{background:#ffffff20;color:white}
+      .flyout{position:absolute;z-index:20;top:calc(100% + 6px);left:0;padding:7px;min-width:236px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 35px #0f332929;max-height:68vh;overflow:auto}
+      .route{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#183d36;background:white;min-height:46px;font-size:14px}
+      .route svg,.attention svg{flex:none;color:#087963}
+      .route:hover,.route[aria-current]{background:#e6f4ee;color:#00634e;filter:none}
+      .landing{margin:12px 0 0}
+      .welcome{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(112deg,#103d37,#1a594e 58%,#528e80);border-radius:22px;color:white;padding:35px 38px;margin:0}
+      .welcome>div{max-width:52%}
+      .welcome h1{font-size:clamp(29px,4vw,40px);margin-bottom:8px;letter-spacing:-1.3px}
+      .welcome p{max-width:395px;color:#daeee6;margin-bottom:22px;font-size:16px;line-height:1.55}
+      .launch{color:#143932;background:#ffda99;border:0;padding:12px 18px;font-weight:700}
+      .launch:after{content:" →";margin-left:10px}
+      .hills{position:absolute;right:0;bottom:-1px;width:55%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 29%)}
+      .last-month,.directory section{background:white;border-radius:17px;border:1px solid var(--line);box-shadow:0 3px 8px #18352d04;margin:0}
+      .last-month{display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:20px 26px;gap:14px}
+      .last-month small,.attention small{display:block;color:#567268;font-size:13px;font-weight:450}
+      .last-month h2,.last-month strong{display:block;margin:3px 0 0;font-size:20px;letter-spacing:-.4px;font-weight:680;min-height:0}
+      .last-month .link{font-weight:650;min-height:40px}
+      .attention{display:flex;width:100%;align-items:center;gap:15px;text-align:left;background:#fff5e3;border-color:#f1ddba;color:#794915;padding:14px 22px;border-radius:15px}
+      .attention svg,.attention small{color:#865420}
+      .attention i{margin-left:auto;font-style:normal;font-size:23px}
+      .directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px;margin-top:22px}
+      .directory section{padding:18px 12px 10px}
+      .directory h2{margin:0 10px 8px;font-size:19px}
+      .tile{border:0;padding:12px 10px;font-weight:560}
+      .tile:after{content:"›";margin-left:auto;font-size:19px;color:#64837b}
+      .box{border-radius:18px;box-shadow:0 3px 9px #0a362c04}
+      .tabs{flex-wrap:wrap}
+      @media(max-width:970px){
+        header>div{flex-wrap:wrap;padding:6px 14px 8px;gap:3px}
+        header nav{order:3;flex:0 0 100%;justify-content:flex-start}
+        .nav-group{position:static}
+        .flyout{left:auto;right:0;min-width:min(100%,290px)}
+        .nav-group:first-of-type .flyout{left:0;right:auto}
+        .directory{gap:9px}.directory section{padding:14px 6px 6px}
+        .route{gap:8px}
+      }
+      @media(max-width:730px){
+        header nav{justify-content:space-between;gap:1px}
+        header nav>button,.nav-group summary{font-size:clamp(11px,3.35vw,14px);padding:10px 6px;min-height:40px}
+        .nav-group summary:after{margin-left:6px}
+        .account-actions button{font-size:12px;padding:7px 5px}
+        .brand{gap:5px;font-size:19px}.brand svg{width:26px}
+        main>.row{gap:0 6px}#save,.status{font-size:11px}
+        .welcome{padding:23px 20px 100px;border-radius:17px}
+        .welcome>div{max-width:100%}.welcome p{font-size:14px;margin-bottom:14px;max-width:340px}
+        .hills{width:325px;max-width:100%;right:-6px}
+        .launch{font-size:14px;padding:10px 12px}
+        .last-month{display:grid;grid-template-columns:1fr auto;gap:13px;padding:14px 17px}
+        .last-month .link{grid-column:2;grid-row:1;font-size:14px}
+        .last-month h2,.last-month strong{font-size:17px}
+        .last-month small{font-size:12px}
+        .directory{grid-template-columns:1fr;margin-top:16px;gap:14px}
+        .directory section{padding:14px 9px 6px}
+        .directory h2{margin-bottom:2px}
+        .tile{font-size:15px;gap:13px;padding:10px 12px}
+        .attention{padding:13px;gap:10px;font-size:14px}
+        .flyout{left:0;right:0;width:100%}
+      }
+      @media(max-width:360px){header>div{padding-inline:8px}.account-actions button{font-size:11px}.brand{font-size:16px}.nav-group summary,header nav>button{padding-inline:4px}.last-month{padding:12px;gap:9px}.last-month small{font-size:11px}}
     </style>
   </head>
   <body>
@@ -666,7 +734,7 @@
             <path d="M10 28V16l6 6 6-6v12" /></svg
           >Matavun
         </div>
-        <nav></nav>
+        <nav aria-label="Glavni meni"></nav>
         <div class="account-actions"><button id="backup" hidden>Nastavitve</button><button id="account" hidden>Odjava</button></div>
       </div>
     </header>
@@ -685,7 +753,7 @@
       const $ = (id) => document.getElementById(id);
       const storeKey = "matavun.obracun.1";
       const tabs = [
-        "Pregled",
+        "Mesečni pregled",
         "Števci",
         "Računi",
         "Trendi",
@@ -700,8 +768,9 @@
         "Poročila",
         "Opozorila",
         "Mesečni obračun",
+        "Domov",
       ];
-      const SETTINGS = tabs.length;
+      const HOME = 15, SETTINGS = tabs.length;
       const meters = [
         "Elektrika VT",
         "Elektrika MT",
@@ -975,7 +1044,7 @@
           ...new Set([...Object.keys(db.rows), ...Object.keys(db.drafts)]),
         ].sort();
       let current = keys().at(-1) || now,
-        tab = 0,
+        tab = HOME,
         metric = 0,
         year = current.slice(0, 4);
       function draft(k) {
@@ -1003,6 +1072,12 @@
         timer = setTimeout(() => ($("toast").hidden = true), 4200);
       }
       function persist() { return cloudWrite(); }
+      let restoringPage=false;
+      window.addEventListener("popstate",e=>{
+        if(cloudPhase!=="ready"||firstRun)return;
+        restoringPage=true;
+        try{go(e.state?.view??HOME,e.state?.period||lastConfirmed());}finally{restoringPage=false;}
+      });
       function go(t, k = current) {
         if (!Number.isInteger(t) || t<0 || t>SETTINGS || cloudPhase!=="ready" || !validKey(k) || (cloudRole==="viewer" && (t===SETTINGS||t===PLUS.wizard))) return;
         if (firstRun && t!==SETTINGS) {tab=0;render();return;}
@@ -1010,6 +1085,12 @@
         if(t===PLUS.payments&&db.rows[k])plus.payMonth=k;
         if(t===PLUS.reports&&db.rows[k]){plus.reportMonth=k;plus.reportYear=k.slice(0,4);}
         if(t===PLUS.alerts&&(db.rows[k]||db.drafts[k]))plus.alertMonth=k;
+        if(typeof history!=="undefined"&&!restoringPage&&t!==tab&&!firstRun){
+          try{
+            history.replaceState({view:tab,period:current},"");
+            history.pushState({view:t,period:k},"");
+          }catch{}
+        }
         tab = t;
         current = k;
         year = k.slice(0, 4);
@@ -2065,19 +2146,77 @@
         if(t===0&&h?.invoices?.url&&/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(h.invoices.url))return '<section class="box"><h2>Računi na Google Drive</h2><a href="'+esc(h.invoices.url)+'" target="_blank" rel="noopener">Odpri mapo ('+Number(h.invoices.files?.length||0)+' datotek)</a></section>';
         return "";
       }
+      const sections=[
+        ["Obračuni",[0,1,2,14]],
+        ["Analize",[3,4,5,7,8,9,10]],
+        ["Evidenca",[6,11,12,13]]
+      ];
+      const topicIcons=[
+        "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "M3 18a10 10 0 1 1 18 0H3z M12 14l5-6 M8 8l1 1",
+        "M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h6",
+        "M3 18l6-7 4 3 8-10 M14 4h7v7",
+        "M4 20V10h3v10z M11 20V4h3v16z M18 20v-7h3v7z",
+        "M7 3h10v6a5 5 0 0 1-10 0z M7 5H3q0 6 4 6 M17 5h4q0 6-4 6 M12 14v6 M8 21h8",
+        "M3 4h18v5H3z M5 9v11h14V9 M10 13h4",
+        "M10 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0 M13 17v-7 M4 5h2 M4 9h2",
+        "M14 2 4 14h7l-1 8 10-13h-7z",
+        "M3 3h18v18H3z M9 3v18 M15 3v18 M3 9h18 M3 15h18",
+        "M3 20V4 M3 20h18 M6 16l5-6 3 2 M17 9l1-1 M20 6l1-1",
+        "M3 6h18v13H3z M3 10h18 M7 15h3",
+        "M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4",
+        "M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M10 20q2 3 4 0",
+        "M9 5h12 M9 12h12 M9 19h12 M2 4l2 2 3-4 M2 11l2 2 3-4 M2 18l2 2 3-4"
+      ];
+      function topicIcon(i){return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+topicIcons[i]+'"/></svg>';}
+      function destinations(ids){return ids.filter(i=>i!==PLUS.wizard||canWrite());}
+      function routeButton(i,k,cls=""){
+        return '<button class="route '+cls+'" data-tab="'+i+'" data-k="'+(i===PLUS.wizard?nextPeriod():k)+'"'+(tab===i?' aria-current="page"':'')+'>'+topicIcon(i)+'<span>'+esc(tabs[i])+'</span></button>';
+      }
+      function navigation(){
+        const k=tab===HOME?lastConfirmed():current;
+        return action("Domov",HOME,k,tab===HOME?"active":"")+sections.map(([label,ids])=>
+          '<details class="nav-group"><summary class="'+(ids.includes(tab)?"active":"")+'">'+label+'</summary><div class="flyout">'+destinations(ids).map(i=>routeButton(i,k)).join("")+'</div></details>').join("");
+      }
+      function closeMenus(except){
+        document.querySelectorAll("nav details[open]").forEach(el=>{if(el!==except)el.open=false;});
+      }
+      document.addEventListener("pointerdown",e=>closeMenus(e.target.closest("nav details")));
+      document.addEventListener("keydown",e=>{
+        if(e.key==="Escape"){const open=document.querySelector("nav details[open]");if(open){open.querySelector("summary").focus();closeMenus();}}
+      });
+      document.addEventListener("focusin",e=>closeMenus(e.target.closest("nav details")));
+      function homePage(){
+        const k=lastConfirmed(),r=db.rows[k],next=nextPeriod(),pending=!!db.drafts[next],warnings=r?anomalies(k,r):[];
+        const art=`<svg class="hills" aria-hidden="true" viewBox="0 0 510 210" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="356" cy="82" r="52" fill="#ffce88"/>
+        <path fill="#669b8d" d="M0 173Q65 93 134 121T278 102T430 93L510 64V210H0Z"/>
+        <path fill="#387a6d" d="M0 188Q114 111 195 136T369 121Q443 88 510 104V210H0Z"/>
+        <path fill="#174e47" d="M0 210Q95 142 184 154T360 153T510 119V210Z"/>
+        <g fill="#153f3d"><path d="M389 162Q377 130 391 54Q407 130 395 162Z M412 157Q401 128 415 77Q428 130 417 157Z M196 166Q184 137 198 88Q213 138 201 166Z"/></g>
+        <path fill="#edb46e" d="M237 112H333V167H237Z"/><path fill="#fff1d2" d="M299 115L330 85L361 115V167H299Z"/>
+        <path fill="#e87b50" d="M223 117L254 84H332L300 117Z"/><path fill="none" stroke="#9e4b37" stroke-width="5" d="M296 118L330 83L365 117"/>
+        <path fill="#f3d49e" d="M263 94V73H274V94Z"/><path fill="#153f3d" d="M319 167V141Q330 130 341 141V167Z M324 110h12v13h-12z M248 130h12v14h-12z M274 130h12v14h-12z"/>
+        <path fill="#90be92" d="M65 210Q242 137 510 176V210Z"/><path fill="#468874" d="M159 210Q317 196 510 141V210Z"/><path fill="#286052" d="M278 210Q414 168 510 188V210Z"/>
+        <path fill="none" stroke="#c7e5cd" stroke-width="2" d="M183 64q7-3 13 3q5-7 13-7 M212 43q7-3 12 3q3-6 10-6"/></svg>`;
+        const intro='<section class="welcome">'+art+'<div><h1>Hišni obračuni</h1><p>Poraba, skupni računi in delitev stroškov med gospodinjstvoma '+names().join(" in ")+'.</p>'+
+          (canWrite()?action((pending?"Nadaljuj":"Začni")+" · "+month(next),PLUS.wizard,next,"launch"):r?action("Odpri zadnji obračun",0,k,"launch"):"")+'</div></section>';
+        const highlight=r?'<section class="last-month"><div><small>Zadnji potrjeni obračun</small><h2>'+month(k)+'</h2></div><div><small>Stroški hiše</small><strong>'+money(r.cost?.[0])+'</strong></div><div><small>Elektrika</small><strong>'+qty(r.total)+'</strong></div>'+action("Podrobnosti ›",0,k,"link")+'</section>':'<p class="box">Prvi obračun še ni potrjen.</p>';
+        const alert=warnings.length?'<button class="attention" data-tab="13" data-k="'+k+'">'+topicIcon(13)+'<span><b>'+month(k)+' · preveri odstopanja ('+warnings.length+')</b><small>'+esc([...new Set(warnings.map(w=>w.title))].slice(0,3).join(" · "))+'</small></span><i>›</i></button>':"";
+        return '<div class="landing">'+intro+highlight+alert+'<div class="directory">'+sections.map(([name,ids])=>'<section><h2>'+name+'</h2>'+destinations(ids).filter(i=>i!==PLUS.wizard).map(i=>routeButton(i,k,"tile")).join("")+'</section>').join("")+'</div></div>';
+      }
+
       function render() {
         if (cloudGate()) return;
-        if (cloudRole==="viewer" && (tab===SETTINGS||tab===PLUS.wizard)) tab=0;
+        if (cloudRole==="viewer" && (tab===SETTINGS||tab===PLUS.wizard)) tab=HOME;
         if (firstRun && tab!==SETTINGS) {
           $("notice").innerHTML=cloudNotice();
           $("app").innerHTML=migrationPanel();updateStatus();return;
         }
-        const navButton=(s,i)=>action(s,i,i===PLUS.wizard?nextPeriod():current,tab===i?"active":"");
-        document.querySelector("nav").innerHTML =
-          '<div class="nav-line">'+tabs.slice(0,7).map(navButton).join("")+'</div>'+
-          '<div class="nav-line">'+tabs.slice(7,canWrite()?15:14).map((s,i)=>navButton(s,i+7)).join("")+'</div>';
+        document.querySelector("nav").innerHTML=navigation();
         $("backup").className = tab === SETTINGS ? "active" : "";
         $("notice").innerHTML = cloudNotice();
+        if(tab===HOME){$("app").innerHTML=homePage();updateStatus();return;}
         const r = row(current),
           locked = !!db.rows[current];
         const period =

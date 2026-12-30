@@ -29,7 +29,7 @@ function clearCloudSession() {
   account=null; cloudRole=null; cloudPhase="loading"; cloudMessage="";
   baseRevision=null; pendingState=false; cloudJob=null; cloudConflict=null; backupSeed=null;
   onlineSession=false; firstRun=false; members=null; membersMessage="";verifyResult="";
-  db=blankState(); demo=false; tab=0; current=now; year=now.slice(0,4); metric=0; trend={type:"cost",id:"cost-all",from:"",to:"",unit:"month",scope:"0",compare:"none"}; statsScope="0"; invoiceImport=blankInvoiceImport(); meterImport=blankMeterImport();
+  db=blankState(); demo=false; tab=HOME; current=now; year=now.slice(0,4); metric=0; trend={type:"cost",id:"cost-all",from:"",to:"",unit:"month",scope:"0",compare:"none"}; statsScope="0"; invoiceImport=blankInvoiceImport(); meterImport=blankMeterImport();
   conf={}; token=""; expiry=0; detail=""; busy=false; plus=blankPlus();
 }
 function applyCloudState(remote,selectLatest=false) {
@@ -311,7 +311,7 @@ async function cloudClick(b) {
     return true;
   }
   if(id==="legacy-export"&&isAdmin()){const old=load();if(old)download("Matavun-stari-arhiv.json",JSON.stringify(old));else toast("Na tej napravi ni prejšnjega arhiva.");return true}
-  if(id==="migration-back"&&isAdmin()){tab=0;render();return true;}
+  if(id==="migration-back"&&isAdmin()){tab=HOME;render();return true;}
   if(id==="open-backup"&&isAdmin()){go(SETTINGS);return true;}
   if(id==="members-refresh"&&isAdmin()){await refreshMembers();return true;}
   if(id==="viewer-add"&&isAdmin()){
