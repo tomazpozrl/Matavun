@@ -61,11 +61,28 @@ test("Obračun, lokalno shranjevanje in prikaz", async t => {
   assert.equal(result.date,0);
   assert.equal(result.mismatch,null);
   assert.equal(result.rollover,"2026-01");
-  for(const width of [360,390,1280]){
+  for(const width of [320,360,390,768,900,1280]){
     await page.setViewportSize({width,height:844});
-    for(const view of ["HOME","PLUS.wizard","1","2","4","PLUS.payments","PLUS.reports"]){
+    for(const view of ["HOME","PLUS.wizard","0","1","2","3","4","5","6","7","8","9","10","11","12","13"]){
       await page.evaluate(`go(${view},${["1","2","PLUS.wizard"].includes(view)?"nextPeriod()":"lastConfirmed()"})`);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,view);
+      const issues=await page.evaluate(mobile=>{
+        const failures=[];
+        for(const table of document.querySelectorAll("#app table")){
+          const row=table.querySelector("tbody tr");
+          if(!row || !row.offsetWidth) continue;
+          if(getComputedStyle(row).display!==(mobile?"grid":"table-row"))
+            failures.push("Napačna postavitev "+row.innerText.slice(0,40));
+          if(!mobile) continue;
+          const elements=[table.parentElement,...table.querySelectorAll("tbody tr,tfoot tr,td")];
+          const clipped=elements.find(el=>el.clientWidth && el.scrollWidth>el.clientWidth+1);
+          if(clipped) failures.push("Preširok element "+clipped.innerText.slice(0,60));
+          if(!row.querySelector("td:nth-child(2) .card-label")?.offsetHeight)
+            failures.push("Manjka oznaka podatka");
+        }
+        return failures;
+      },width<=900);
+      assert.deepEqual(issues,[],width+" px, pogled "+view+" "+issues.join(", "));
     }
   }
   await page.evaluate(()=>{

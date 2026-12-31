@@ -1,6 +1,6 @@
 // Cache only public application files; Google requests and user data remain untouched.
 const CACHE_PREFIX = "matavun-obracun-shell-";
-const CACHE = CACHE_PREFIX + "9";
+const CACHE = CACHE_PREFIX + "10";
 const ROOT = new URL("./", self.location.href);
 const SHELL = ROOT.href;
 const STATIC = ["manifest.webmanifest", "icon-48.png", "icon-192.png", "icon-512.png", "cloud-ui.js", "firebase-cloud.js"]

@@ -767,17 +767,62 @@
         .last-month div,.settlement span{min-width:0;overflow-wrap:anywhere}
         .cost-bars{gap:1px}
         .cost-bars button{font-size:10px}
-        .stack table,.stack tbody,.stack tfoot{display:block;width:100%;min-width:0}
-        .stack thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
-        .stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
-        .stack tr td{display:block;min-width:0;white-space:normal;text-align:left;padding:0;border:0;overflow-wrap:anywhere}
-        .stack td:first-child{grid-column:1/-1;font-weight:650}
-        .stack td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
-        .stack .table-input{max-width:none;text-align:left}
         .invoice.box{padding:10px 14px}
         .invoice summary{font-size:15px}
         .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
         .fields label{min-width:0}
+      }
+      .card-label{display:none}
+      @media screen and (max-width:900px){
+        .stack{overflow:visible}
+        .stack table,.stack tbody,.stack tfoot{display:block;width:100%;min-width:0}
+        .stack thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+        .stack tr{
+          display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          gap:12px;
+          margin:12px 0;
+          padding:0 12px 14px;
+          background:white;
+          border:1px solid #d5e5de;
+          border-radius:14px;
+          box-shadow:0 3px 8px #16373209;
+        }
+        .stack tr td:nth-child(n){
+          display:block;
+          min-width:0;
+          white-space:normal;
+          text-align:left;
+          padding:0;
+          border:0;
+          overflow-wrap:anywhere;
+          font-size:15px;
+          font-weight:600;
+        }
+        .stack tr td:first-child{
+          grid-column:1/-1;
+          margin:0 -12px;
+          padding:10px 12px;
+          border-radius:13px 13px 0 0;
+          background:#eaf4ef;
+          color:#104d42;
+          font-weight:700;
+        }
+        .stack td:first-child .link{width:100%;text-align:left;padding:0;min-height:32px;background:transparent}
+        .stack td:first-child .link::after{content:"›";float:right}
+        .stack td:nth-child(even):last-child{grid-column:1/-1}
+        .stack tfoot tr{border-color:var(--green)}
+        .stack tfoot tr td:first-child{background:#14594d;color:white}
+        .stack .card-label{display:block;color:#506b62;font-size:12px;font-weight:500;margin-bottom:3px}
+        .stack .row-detail{font-size:12px;font-weight:400}
+        .stack .table-input{min-width:0;max-width:100%;text-align:left;font-size:16px;min-height:44px}
+        .stack .link,.stack .row-detail button{white-space:normal;overflow-wrap:anywhere}
+        .stack .heat-cell,.stack .heat-quarter{min-width:0;min-height:44px;overflow-wrap:anywhere}
+        .stack tr:has(.heat-cell,.heat-empty,.heat-quarter){grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+        .stack tr:has(.heat-cell,.heat-empty,.heat-quarter) td:not(:first-child){text-align:center}
+        .stack .invoice-check{min-height:0;width:24px;height:24px}
+        .stack td:has(input[type=date]){grid-column:1/-1}
+        .stack td:has(input[type=date]) input.table-input{min-width:0}
       }
       @media print{
         @page{size:A4;margin:13mm}
@@ -1208,12 +1253,16 @@
         );
       }
       function table(headers, lines, foot) {
-        const tr = (cells, tag = "td") =>
-          "<tr>" +
-          cells.map((c,i) => `<${tag} data-label="${esc(headers[i])}">${c}</${tag}>`).join("") +
-          "</tr>";
+        const tr = (cells, tag = "td") => {
+          const content = cells.map((value,i) => {
+            const label = tag==="td" && (i>0 || headers[0]==="Skupaj") && headers[i]
+              ? '<span aria-hidden="true" class="card-label">'+headers[i]+'</span>' : "";
+            return "<"+tag+">"+label+value+"</"+tag+">";
+          });
+          return "<tr>"+content.join("")+"</tr>";
+        };
         return (
-          `<div class="scroll ${["Števec","Obdobje","Postavka","Storitev","Števec / vir"].includes(headers[0])?"stack":""}"><table><thead>` +
+          '<div class="scroll stack"><table><thead>' +
           tr(headers, "th") +
           "</thead><tbody>" +
           lines.map((l) => tr(l)).join("") +
@@ -1837,7 +1886,7 @@
           '<p class="hint">Pred 2014 so odčitki in stroški večinoma četrtletni. Prikazane so dejanske vrednosti obračunskih obdobij, brez razdelitve na mesece.</p></section>');
       }
       function statistics(){
-        const ks=confirmedKeys(),last=Number(bounds()[1].slice(0,4)),years=Array.from({length:Math.max(1,last-2007+1)},(_,i)=>2007+i);
+        const ks=confirmedKeys(),last=Number(bounds()[1].slice(0,4)),years=Array.from({length:Math.max(1,last-2007+1)},(_,i)=>last-i);
         const cat=metricCatalog(),costs=cat.filter(m=>m.type==="cost"),usage=cat.filter(m=>m.type==="usage");
         function section(title,list,scope,unit){
           const short=m=>m.label.replace("Elektrika · ","").replace("Elektrika ","").replace("Stanovanje ","").replace(" · neposredno"," · neposr.").replace(" · z deležem TČ"," · s TČ");
@@ -2004,7 +2053,7 @@
       }
       function heatmapView(){
         const metrics=metricCatalog(),m=metrics.find(x=>x.id===plus.mapMetric)||metrics[0],scope=m.split?Number(plus.mapScope):0,ks=confirmedKeys();
-        const years=yearOptions().reverse().map(v=>v[0]),obs=ks.filter(k=>k>="2014-01").map(k=>m.get(db.rows[k])[scope]).filter(finite),lo=obs.length?Math.min(...obs):0,hi=obs.length?Math.max(...obs):1;
+        const years=yearOptions().map(v=>v[0]),obs=ks.filter(k=>k>="2014-01").map(k=>m.get(db.rows[k])[scope]).filter(finite),lo=obs.length?Math.min(...obs):0,hi=obs.length?Math.max(...obs):1;
         const colors=["#edf6f1","#dcefe4","#bde2ce","#99d3b5","#67b692","#3d9b74","#237e5d","#126344","#06462e"];
         function cell(k){const v=m.get(db.rows[k]||{})[scope];if(!finite(v))return '<span class="heat-empty" title="Brez podatka">—</span>';if(k<"2014-01")return '<button class="heat-quarter" data-tab="0" data-k="'+k+'" title="'+esc(month(k)+": "+fmtMetric(v,m)+" · starejše obdobje")+'">'+fmt(v,m.type==="cost"?2:0,2)+'</button>';const i=Math.min(8,Math.max(0,Math.floor((v-lo)/(hi-lo||1)*8)));return '<button class="heat-cell" style="background:'+colors[i]+';color:'+(i>=5?"white":"#143c2f")+'" data-tab="0" data-k="'+k+'" title="'+esc(month(k)+": "+fmtMetric(v,m))+'">'+fmt(v,m.type==="cost"?2:0,2)+'</button>';}
         return plusSection("Toplotni zemljevid",'<div class="analysis-controls">'+plusChoice("mapMetric","Kazalnik",metrics.map(x=>[x.id,x.type==="cost"?"Stroški · "+x.label:x.label]),m.id)+(m.split?plusChoice("mapScope","Gospodinjstvo",[["0","Skupaj"],["1",db.names[0]],["2",db.names[1]]],plus.mapScope):"")+'</div><p class="hint">'+esc(m.unit)+' · barvna lestvica mesečnih zapisov od 2014. Starejši zapisi so prikazani nevtralno; prazna polja niso ničle.</p><div class="heat-legend"><small>'+fmtMetric(lo,m)+'</small>'+colors.map(c=>'<span style="background:'+c+'"></span>').join("")+'<small>'+fmtMetric(hi,m)+'</small></div>'+table(["Leto",...monthShort.map(x=>x.toUpperCase())],years.map(y=>[y,...Array.from({length:12},(_,i)=>cell(y+"-"+pad(i+1)))])));
