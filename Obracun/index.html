@@ -715,6 +715,80 @@
         .flyout{left:0;right:0;width:100%}
       }
       @media(max-width:360px){header>div{padding-inline:8px}.account-actions button{font-size:11px}.brand{font-size:16px}.nav-group summary,header nav>button{padding-inline:4px}.last-month{padding:12px;gap:9px}.last-month small{font-size:11px}}
+      .welcome{padding:24px 30px}
+      .welcome p{margin-bottom:14px}
+      .hills{width:47%}
+      .home-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+      .home-grid .box{margin:0;min-width:0}
+      .measurements,.report-head,.step-actions,.settlement{display:flex;justify-content:space-between;align-items:center;gap:10px}
+      .measurements{margin:20px 0;flex-wrap:wrap}
+      .measurements strong,.measurements small{display:block}
+      .measurements strong{font-size:18px;margin:5px 0}
+      .home-grid small,.measurements small{color:var(--muted)}
+      .settlement{margin:10px 0;font-size:14px}
+      .cost-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:12px}
+      .cost-bars button{display:flex;min-width:0;align-items:center;justify-content:end;flex-direction:column;gap:6px;border:0;background:transparent;padding:0;font-size:12px;color:var(--green)}
+      .cost-bars i{display:block;width:75%;max-width:38px;border-radius:5px 5px 0 0;background:#4f9584}
+      .cost-bars button:last-child i,.cost-bars button:hover i{background:#e89056}
+      .invoice summary,.import-fold>summary{cursor:pointer;color:var(--green);font-weight:650;padding:8px 0}
+      .invoice summary span{float:right;font-weight:500}
+      .invoice .fields{margin-top:12px;align-items:end}
+      input[data-field]{scroll-margin-block:100px 150px}
+      .last-month div{overflow-wrap:anywhere;min-width:0}
+      .stack .table-input:focus{outline:2px solid var(--p);outline-offset:-2px}
+      .stages{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0}
+      .stages button{padding:8px 2px;white-space:normal;min-width:0}
+      .stages [aria-current]{background:var(--green);color:white}
+      .step-actions{position:sticky;bottom:0;background:#f3f6f3;padding:10px 0;z-index:3}
+      .factor-bar{display:flex;background:#e6eeea;height:12px;margin:18px 0 6px;border-radius:8px;overflow:hidden}
+      .factor-bar i{background:#106355}
+      .factor-bar i+i{background:#65b89b}
+      .factor-bar i:last-child{background:#efac60}
+      .report-head{border-bottom:3px solid var(--green);padding:12px 0;color:var(--green);flex-wrap:wrap}
+      .report-head strong{font-size:24px}
+      .report-head h2{margin:4px 0}
+      .payment-note{border-left:4px solid var(--p);padding:10px;margin-top:12px;background:#eff7f3}
+      @media screen and (max-width:730px){
+        body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+        header nav{position:fixed;inset:auto 0 0;background:#103d37;z-index:30;padding:6px 8px calc(6px + env(safe-area-inset-bottom));width:100%}
+        .flyout{top:auto;bottom:100%;max-height:65dvh}
+        .step-actions{bottom:calc(52px + env(safe-area-inset-bottom))}
+        #toast{bottom:125px}
+        input,select,.table-input{font-size:16px;min-height:44px}
+        .stages button{font-size:12px;line-height:1.3;overflow-wrap:anywhere;min-height:48px}
+        .home-grid{grid-template-columns:1fr}
+        .welcome{padding:18px}
+        .welcome h1{font-size:24px}
+        .welcome p{margin-bottom:10px}
+        .hills{width:45%;right:-5%}
+        .last-month{grid-template-columns:1fr 1fr}
+        .last-month>div:nth-child(2){grid-column:1/-1}
+        .last-month>div:nth-child(2) strong{font-size:22px}
+        .last-month div,.settlement span{min-width:0;overflow-wrap:anywhere}
+        .cost-bars{gap:1px}
+        .cost-bars button{font-size:10px}
+        .stack table,.stack tbody,.stack tfoot{display:block;width:100%;min-width:0}
+        .stack thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+        .stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+        .stack tr td{display:block;min-width:0;white-space:normal;text-align:left;padding:0;border:0;overflow-wrap:anywhere}
+        .stack td:first-child{grid-column:1/-1;font-weight:650}
+        .stack td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
+        .stack .table-input{max-width:none;text-align:left}
+        .invoice.box{padding:10px 14px}
+        .invoice summary{font-size:15px}
+        .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .fields label{min-width:0}
+      }
+      @media print{
+        @page{size:A4;margin:13mm}
+        body:has(.print-report) main>:not(#app),#app:has(.print-report)>.title,
+        .box:has(.print-report)>h2{display:none!important}
+        .print-report{font-size:10pt;line-height:1.25}
+        .print-report table{width:100%;min-width:0}
+        .print-report th,.print-report td{font-size:9pt;white-space:normal;padding:4px 6px}
+        .print-report h3{margin:12px 0 4px}
+        .print-report .payment-note{break-inside:avoid}
+      }
     </style>
   </head>
   <body>
@@ -869,10 +943,7 @@
           waste:{fixed:0,variable:val("waste"),shareP:people>0?val("personsP")/people:null,personsP:val("personsP"),personsS:val("personsS")},
           telemach:{subscription:val("subscription"),extra:val("extra"),shareP:rate("extraP")}
         };
-        if (
-          !/^\d{4}-\d\d-\d\d$/.test(d.date || "") ||
-          !Number.isFinite(Date.parse(d.date))
-        )
+        if (!dateValid(d.date))
           err("Izberi datum končnega odčitka.");
         else if (prior?.date && d.date <= prior.date)
           err("Datum mora biti po prejšnjem odčitku.");
@@ -927,7 +998,9 @@
         ];
         r.parts = shares.map((x, i) => [x, amounts[i] - x]);
         r.total = Math.round(total);
-        r.pozrl = Math.round(shares.reduce((s, x) => s + x, 0) + 1e-8);
+        const exactShare = shares.reduce((s, x) => s + x, 0);
+        r.billDetails.electricity.allocated=exactShare;
+        r.pozrl = Math.round(exactShare + 1e-8);
         r.sever=r.total-r.pozrl;
         const keys =
           "low high variable vatLow vatHigh vatUse e water wFixed wUsed waterShare waste personsP personsS tel subscription extra extraP".split(
@@ -963,7 +1036,7 @@
           [
             n("e"),
             flat + energy,
-            flat / 2 + (energy * r.pozrl) / (r.total || 1),
+            flat / 2 + (energy * exactShare) / (r.total || 1),
           ],
           [
             n("water"),
@@ -1082,7 +1155,12 @@
         if (!Number.isInteger(t) || t<0 || t>SETTINGS || cloudPhase!=="ready" || !validKey(k) || (cloudRole==="viewer" && (t===SETTINGS||t===PLUS.wizard))) return;
         if (firstRun && t!==SETTINGS) {tab=0;render();return;}
         if(current!==k){invoiceImport=blankInvoiceImport();meterImport=blankMeterImport();}
-        if(t===PLUS.payments&&db.rows[k])plus.payMonth=k;
+        if(t===PLUS.payments&&db.rows[k]){
+          plus.payMonth=k;
+          plus.payYear=plus.payScope="all";
+        }
+        if(t===PLUS.wizard && (tab!==t || k!==current)) wizardStep=null;
+        if(t===PLUS.reports && tab===PLUS.wizard) plus.reportKind="month";
         if(t===PLUS.reports&&db.rows[k]){plus.reportMonth=k;plus.reportYear=k.slice(0,4);}
         if(t===PLUS.alerts&&(db.rows[k]||db.drafts[k]))plus.alertMonth=k;
         if(typeof history!=="undefined"&&!restoringPage&&t!==tab&&!firstRun){
@@ -1132,10 +1210,10 @@
       function table(headers, lines, foot) {
         const tr = (cells, tag = "td") =>
           "<tr>" +
-          cells.map((c) => "<" + tag + ">" + c + "</" + tag + ">").join("") +
+          cells.map((c,i) => `<${tag} data-label="${esc(headers[i])}">${c}</${tag}>`).join("") +
           "</tr>";
         return (
-          '<div class="scroll"><table><thead>' +
+          `<div class="scroll ${["Števec","Obdobje","Postavka","Storitev","Števec / vir"].includes(headers[0])?"stack":""}"><table><thead>` +
           tr(headers, "th") +
           "</thead><tbody>" +
           lines.map((l) => tr(l)).join("") +
@@ -1283,15 +1361,12 @@
         );
       }
       function group(title, fields) {
-        return (
-          '<section class="box"><h2>' +
-          title +
-          '</h2><div class="fields">' +
-          Object.entries(fields)
-            .map(([id, title]) => field(id, title))
-            .join("") +
-          "</div></section>"
-        );
+        const entries=Object.entries(fields);
+        const inputs=entries.map(([id,label])=>field(id,label)).join("");
+        if(entries[0][0]==="fixed")
+          return `<section class="box"><h2>${title}</h2><div class="fields">${inputs}</div><div id="factors"></div></section>`;
+        return `<details class="box invoice" ${entries[0][0]==="paid"?"":"open"}>
+          <summary>${title}<span></span></summary><div class="fields">${inputs}</div></details>`;
       }
       function meterName(i) {
         return meters[i].replace(
@@ -1311,7 +1386,10 @@
         return numeric(r.startReadings?.[i]) ?? numeric(db.rows[shift(current,-1)]?.readings?.[i]);
       }
       function usageFmt(v,u){return finite(v)?fmt(v,0,3)+" "+u:"—";}
-      function inputCell(id,value){return '<input class="table-input" aria-label="'+esc(id)+'" data-field="'+esc(id)+'" inputmode="decimal" value="'+esc(value??"")+'">';}
+      function inputCell(id,value){
+        const label=id.startsWith("start")?"Začetek":id.startsWith("override")?"Popravek":"Konec";
+        const meter=meterName(Number(id.slice(-1)));
+        return '<input class="table-input" enterkeyhint="next" aria-label="'+esc(meter+" · "+label)+'" data-field="'+esc(id)+'" inputmode="decimal" value="'+esc(value??"")+'">';}
       function readingValue(m,i){return fmt(m,0,3);}
       // The photograph is interpreted in ChatGPT; this screen only accepts
       // a proposed final reading. Preview state is in memory until approval.
@@ -1320,7 +1398,7 @@
       const meterImportUnit=id=>id==="date"?"":unit(Number(id.slice(1)));
       const blankMeterImport=()=>({text:"",rows:null,notes:[],error:"",paste:false});
       let meterImport=blankMeterImport();
-      const meterImportAllowed=()=>canWrite()&&tab===1&&!db.rows[current]&&!Object.keys(db.rows).some(k=>k>current);
+      const meterImportAllowed=()=>canWrite()&&(tab===1||tab===PLUS.wizard&&wizardStep===0)&&!db.rows[current]&&!Object.keys(db.rows).some(k=>k>current);
       const meterPrior=(period,id)=>{
         const prev=db.rows[shift(period,-1)];
         if(id==="date")return prev?.date??null;
@@ -1448,7 +1526,7 @@
         return true;
       }
 
-      function readings(r, locked) {
+      function readings(r, locked, guided=false) {
         const d=draft(current), prior=db.rows[shift(current,-1)];
         const a=r.historical?.meterStart,b=r.historical?.meterEnd;
         let lines=meters.map((m,i)=>{
@@ -1464,10 +1542,11 @@
           lines.splice(2,0,["Elektrika ET (stari števec)",fmt(numeric(a?.[6])),fmt(numeric(b?.[6])),usageFmt(et,"kWh")]);
         }
         lines.splice(locked&&(finite(a?.[6])||finite(b?.[6]))?3:2,0,["<b>Elektrika skupaj</b>","—","—",'<b id="meter-total">'+usageFmt(r.total,"kWh")+'</b>',...(!locked?["—"]:[])]);
-        let html=(locked?"":meterImportPanel())+'<section class="box"><div class="row"><h2>'+ (locked?"Odčitek"+(dateSl(r.date)?" · "+esc(dateSl(r.date)):""):"Stanja števcev")+'</h2>'+
+        let html=(locked?"":foldImport(meterImportPanel(),meterImport,"Uvozi odčitke"))+'<section class="box"><div class="row"><h2>'+ (locked?"Odčitek"+(dateSl(r.date)?" · "+esc(dateSl(r.date)):""):"Stanja števcev")+'</h2>'+
           (locked?"":field("date","Datum končnega odčitka",d.date,"date"))+'</div>'+
-          (locked?"":'<p class="hint">Ob menjavi števca vpiši dejansko porabo v stolpec Popravek. Tabelo lahko pomikaš vodoravno.</p>')+
+          (locked?"":'<p class="hint">Odstotki kažejo spremembo glede na prejšnji mesec. Ob menjavi števca vpiši dejansko porabo v polje Popravek.</p>')+
           table(["Števec","Začetek","Konec","Poraba",...(!locked?["Popravek"]:[])],lines)+'</section>';
+        if(guided) return html+'<div id="reading-check"></div>';
         html+=locked?"":group("Toplotna črpalka · faktorji za ta mesec",{fixed:"Fiksno (%)",hot:"Topla voda (%)",heat:"Ogrevanje (%)"});
         html+='<div id="meter-calc">'+meterAllocation(r,locked)+'</div>';
         if(!locked)html+='<section class="row">'+action("Nadaljuj na račune →",2,current,"primary")+'</section>';
@@ -1486,7 +1565,11 @@
       }
       function billInfo(r) {
         if(r.billDetails)return r.billDetails;
-        if(db.drafts[current])return compute(db.drafts[current],db.rows[shift(current,-1)]).billDetails;
+        if(db.drafts[current]){
+          const details=compute(db.drafts[current],db.rows[shift(current,-1)]).billDetails;
+          if(db.rows[current]) delete details.electricity.allocated;
+          return details;
+        }
         return null;
       }
       function billBreakdown(r,locked) {
@@ -1503,11 +1586,12 @@
         const split=(a,share)=> finite(a)&&finite(share)?[a*share,a*(1-share)]:[null,null];
         const e=b?.electricity,w=b?.water,g=b?.waste,t=b?.telemach;
         const amt=(i)=>b?.invoice?.[i];
-        const ownShare=finite(r.total)&&r.total>0&&finite(r.pozrl)?r.pozrl/r.total:null;
+        const allocated=numeric(e?.allocated)??r.pozrl;
+        const ownShare=ratio(allocated,r.total);
         if(e&&!manual){
           line("Fiksno · nižji DDV","Brez DDV: "+m(e.low)+" · DDV "+p(e.vatLow),finite(e.low)&&finite(e.vatLow)?e.low*(1+e.vatLow):null,...(manual?[null,null]:split(finite(e.low)&&finite(e.vatLow)?e.low*(1+e.vatLow):null,.5)));
           line("Fiksno · višji DDV","Brez DDV: "+m(e.high)+" · DDV "+p(e.vatHigh),finite(e.high)&&finite(e.vatHigh)?e.high*(1+e.vatHigh):null,...(manual?[null,null]:split(finite(e.high)&&finite(e.vatHigh)?e.high*(1+e.vatHigh):null,.5)));
-          line("Elektrika · po porabi","Brez DDV: "+m(e.variable)+" · DDV "+p(e.vatUse)+" · "+usageFmt(r.total,"kWh")+" · "+db.names[0]+": "+usageFmt(r.pozrl,"kWh")+" · "+db.names[1]+": "+usageFmt(allocatedSever(r),"kWh"),e.variableGross,...(manual?[null,null]:split(e.variableGross,ownShare)));
+          line("Elektrika · po porabi","Brez DDV: "+m(e.variable)+" · DDV "+p(e.vatUse)+" · "+usageFmt(r.total,"kWh")+" · "+db.names[0]+": "+usageFmt(allocated,"kWh")+" · "+db.names[1]+": "+usageFmt(difference(r.total,allocated),"kWh"),e.variableGross,...(manual?[null,null]:split(e.variableGross,ownShare)));
         }
         subtotal(0);
         if(w&&!manual){line("Vodovod · fiksno","Delitev na polovico",w.fixed,...(manual?[null,null]:split(w.fixed,.5)));line("Vodovod · po porabi","Delež "+db.names[0]+": "+p(w.shareP),w.variable,...(manual?[null,null]:split(w.variable,w.shareP)));}subtotal(1);
@@ -1554,7 +1638,7 @@
       });
       const blankInvoiceImport=()=>({text:"",rows:null,notes:[],error:"",paste:false});
       let invoiceImport=blankInvoiceImport();
-      const invoiceAllowed=()=>canWrite()&&tab===2&&!db.rows[current]&&!Object.keys(db.rows).some(k=>k>current);
+      const invoiceAllowed=()=>canWrite()&&(tab===2||tab===PLUS.wizard&&wizardStep===2)&&!db.rows[current]&&!Object.keys(db.rows).some(k=>k>current);
       const invoiceNumber=(x,id)=>{
         if(typeof x!=="number"&&!(typeof x==="string"&&/^\d+(?:[.,]\d+)?$/.test(x.trim())))throw Error("Neveljavna vrednost: "+invoiceFields[id][0]+".");
         const n=num(x);
@@ -1656,14 +1740,14 @@
         return true;
       }
 
-      function bills(r,locked) {
+      function bills(r,locked,guided=false) {
         if(locked)return billBreakdown(r,true);
-        return invoicePanel()+group("Elektrika · Gen-I",{e:"Račun z DDV (€)",low:"Fiksno brez DDV · nižja (€)",high:"Fiksno brez DDV · višja (€)",variable:"Po porabi brez DDV (€)",vatLow:"Nižja stopnja (%)",vatHigh:"Višja stopnja (%)",vatUse:"DDV pri porabi (%)"})+
+        return foldImport(invoicePanel(),invoiceImport,"Uvozi račune")+group("Elektrika · Gen-I",{e:"Račun z DDV (€)",low:"Fiksno brez DDV · nižja (€)",high:"Fiksno brez DDV · višja (€)",variable:"Po porabi brez DDV (€)",vatLow:"Nižja stopnja (%)",vatHigh:"Višja stopnja (%)",vatUse:"DDV pri porabi (%)"})+
           group("Vodovod",{water:"Račun (€)",wFixed:"Fiksno (€)",wUsed:"Po porabi (€)",waterShare:"Delež porabe · "+db.names[0]+" (%)"})+
           group("Odvoz smeti",{waste:"Račun (€)",personsP:"Število oseb · "+db.names[0],personsS:"Število oseb · "+db.names[1]})+
           group("Telemach",{tel:"Račun (€)",subscription:"Naročnina (€)",extra:"Dodatna poraba (€)",extraP:"Delež dodatne porabe · "+db.names[0]+" (%)"})+
           group("Nakazilo",{paid:"Nakazilo (€) · neobvezno"})+
-          '<div id="bill-calc">'+billBreakdown(r,false)+'</div>';
+          (guided?'<div id="bill-check"></div>':'<div id="bill-calc">'+billBreakdown(r,false)+'</div>');
       }
 
       // All analytics are derived from confirmed rows, never from draft placeholders.
@@ -1690,7 +1774,7 @@
         usageMetric("heat-s","Ogrevanje "+db.names[1],"kWh",r=>[numeric(r.usage?.[8])],"Ogrevanje"),
       ];
       let trend={type:"cost",id:"cost-all",from:"",to:"",unit:"month",scope:"0",compare:"none"};
-      let statsScope="0";
+      let statsScope="0", statsYear="";
       const confirmedKeys=()=>Object.keys(db.rows).filter(validKey).sort();
       const bounds=()=>{const ks=confirmedKeys();return [ks[0]||"2007-01",ks.at(-1)||now];};
       function initTrend() {
@@ -1760,7 +1844,7 @@
           const value=(keys,m)=>{const a=aggregate(keys,m,scope);return finite(a.value)?fmtMetric(a.value,m)+'<small class="row-detail">'+a.count+' zapisov</small>':"—";};
           return '<section class="box"><h2>'+esc(title)+' ('+unit+')</h2>'+table(["Leto",...list.map(m=>esc(short(m)))],years.map(y=>[String(y),...list.map(m=>value(ks.filter(k=>k.startsWith(y+"-")),m))]),["Skupaj od 2007",...list.map(m=>value(ks,m))])+'</section>';
         }
-        return '<section class="box"><h2>Vsa leta od 2007</h2><p class="hint">Seštevki so iz potrjenih obračunov. Manjkajoči podatki so —, število zapisov je pod vsako vsoto. Nepopolna leta niso ocenjena.</p>'+selectControl("stats-scope","Stroški za",[["0","Celotna hiša"],["1",db.names[0]],["2",db.names[1]]],statsScope)+'</section>'+
+        return yearSummary()+'<section class="box"><h2>Vsa leta od 2007</h2><p class="hint">Seštevki so iz potrjenih obračunov. Manjkajoči podatki so —, število zapisov je pod vsako vsoto. Nepopolna leta niso ocenjena.</p>'+'</section>'+
           section("Stroški po postavkah",costs,Number(statsScope),"€")+
           section("Elektrika",usage.filter(m=>m.group==="Elektrika"),0,"kWh")+
           section("Voda",usage.filter(m=>m.group==="Voda"),0,"m³")+
@@ -1877,6 +1961,22 @@
           variable:add(p.map(x=>x.actualPrice)),variableCount:p.filter(x=>finite(x.actualPrice)).length,allIn:add(p.map(x=>x.allIn)),allInCount:p.filter(x=>finite(x.allIn)).length,
           share:ratio(sumMetric(paired,r=>safeMetric(r,2)),sumMetric(paired,r=>r.total)),daily:ratio(add(daily.map(x=>x[0])),add(daily.map(x=>x[1]))),dayCount:daily.length,dayTotal:add(daily.map(x=>x[1]))};
       }
+      function heatingCosts(ks){
+        const samples=[];
+        for(const k of ks){
+          const r=db.rows[k],parts=energyParts(r),price=ratio(billComponents(r)?.variable,r.total);
+          if(!finite(price)||!finite(parts.heat)||!finite(parts.hot))continue;
+          samples.push({heat:parts.heat*price,hot:parts.hot*price,days:readingInterval(k)?.days});
+        }
+        if(!samples.length)return "";
+        const timed=samples.filter(x=>finite(x.days));
+        const perDay=ratio(add(timed.map(x=>x.heat)),add(timed.map(x=>x.days)));
+        return plusSection("Variabilni stroški TČ",'<div class="plus-grid">'+
+          plusCard("Ogrevanje",euro(add(samples.map(x=>x.heat))))+
+          plusCard("Sanitarna voda",euro(add(samples.map(x=>x.hot))))+
+          plusCard("Ogrevanje na dan",euro(perDay),timed.length+" obdobij z datumi")+'</div>',
+          "Ocena po deležih TČ in variabilni ceni elektrike z DDV za "+samples.length+" od "+ks.length+" obdobij.");
+      }
       function pumpView(){
         const first=confirmedKeys().find(k=>finite(safeMetric(db.rows[k],2)))||"2018-01";
         const controls=plusRange("pump",first),ks=rangeKeys(plus.pumpFrom,plus.pumpTo),s=pumpSummary(ks);
@@ -1886,7 +1986,7 @@
         const seasons=[...new Set(seasonKeys.map(sz))].map(y=>[y+"/"+String(+y+1),pumpSummary(seasonKeys.filter(k=>sz(k)===y))]);
         return controls+
           '<div class="plus-grid">'+plusCard("Poraba TČ",qty(s.pump),s.count+" obdobij")+plusCard("Delež v elektriki",percent(finite(s.share)?100*s.share:null),"Le obdobja z obema podatkoma")+plusCard("Povprečno na dan",qty(s.daily,"kWh/dan"),s.dayCount+" obdobij z veljavnim trajanjem")+plusCard("Ocenjeni variabilni strošek",euro(s.variable),s.variableCount+" obdobij s postavkami")+plusCard("Ocenjeni strošek z vsemi dajatvami",euro(s.allIn),s.allInCount+" obdobij; sorazmeren delež računa")+'</div>'+
-          plusSection("Poraba TČ",plusChart(gr.map(g=>({...g,value:g.pump})),"usage","kWh"))+
+          heatingCosts(ks)+plusSection("Poraba TČ",plusChart(gr.map(g=>({...g,value:g.pump})),"usage","kWh"))+
           plusSection("Poraba, delitev in stroški",table(["Obdobje","TČ kWh","Fiksno kWh","Topla voda kWh","Ogrevanje kWh",...names().map(n=>n+" kWh"),"Delež elektrike","kWh/dan","Variabilno €","Ocenjeno skupaj €","Zapisi"],gr.map(g=>[g.label,qty(g.pump),qty(g.flat),qty(g.hot),qty(g.heat),...g.households.map(x=>qty(x)),percent(finite(g.share)?g.share*100:null),qty(g.daily,""),euro(g.variable),euro(g.allIn),g.count]),["Skupaj",qty(s.pump),qty(s.flat),qty(s.hot),qty(s.heat),...s.households.map(x=>qty(x)),percent(finite(s.share)?s.share*100:null),qty(s.daily,""),euro(s.variable),euro(s.allIn),s.count]),"Delitev po arhivskih faktorjih, kjer so na voljo. Strošek je ocena iz deleža elektrike, ne ločen račun; fiksni del faktorja TČ ni fiksni del računa.")+
           plusSection("Ogrevalne sezone · oktober–april",table(["Sezona","TČ","Ogrevanje po faktorju","Ocenjeni strošek","Zapisi / 7"],seasons.map(([y,x])=>[y,qty(x.pump),qty(x.heat),euro(x.variable),x.count+" / 7"])),"Nepopolne sezone niso dopolnjene z ocenami.")+weatherPanel(ks);
       }
@@ -1969,15 +2069,15 @@
       }
       function paymentsView(){
         const ks=confirmedKeys(),filtered=ks.filter(k=>(plus.payYear==="all"||k.startsWith(plus.payYear+"-"))&&(plus.payScope==="all"||paymentInfo(db.rows[k]).idx===Number(plus.payScope)));
-        if(!plus.payMonth||!db.rows[plus.payMonth])plus.payMonth=ks.at(-1)||"";
+        if(!filtered.includes(plus.payMonth)) plus.payMonth=filtered.at(-1)||"";
         const selected=db.rows[plus.payMonth],p=paymentInfo(selected),infos=filtered.map(k=>({k,...paymentInfo(db.rows[k])}));
         const known=infos.filter(x=>finite(x.balance)),sum=add(known.map(x=>x.balance)),pending=infos.filter(x=>finite(x.balance)&&x.balance>0.005),unknown=infos.filter(x=>!finite(x.actual));
         let running={1:0,2:0};
         const rows=infos.map(x=>{if(finite(x.balance))running[x.idx]+=x.balance;return [action(month(x.k),0,x.k,"link"),esc(db.names[x.idx-1]),euro(x.expected),euro(x.actual),euro(x.balance),finite(x.balance)?euro(running[x.idx]):"—",x.date?dateSl(x.date):"—",esc(x.status)];});
         return '<section class="box"><div class="analysis-controls">'+plusChoice("payYear","Leto",[["all","Vsa leta"],...yearOptions()],plus.payYear)+plusChoice("payScope","Gospodinjstvo",[["all","Obe"],["1",db.names[0]],["2",db.names[1]]],plus.payScope)+'</div><p class="hint">Zgodovinsko nakazilo je privzeto primerjano z deležem '+esc(db.names[0])+'. Za posamezni mesec lahko izbereš drugo gospodinjstvo. Neznana nakazila niso dolg.</p></section>'+
           '<div class="plus-grid">'+plusCard("Obračunano · primerljivi zapisi",euro(add(known.map(x=>x.expected))),known.length+" obdobij z obema zneskoma")+plusCard("Nakazano",euro(add(known.map(x=>x.actual))) ,"Za ista obdobja")+plusCard("Saldo · znani zapisi",euro(sum),"Pozitivno = preostanek, negativno = preplačilo")+plusCard("Meseci s preostankom",String(pending.length),euro(add(pending.map(x=>x.balance)))+" skupaj")+plusCard("Brez podatka o nakazilu",String(unknown.length),"Ni avtomatsko označeno kot neplačano")+'</div>'+
-          (selected&&canWrite()?plusSection("Uredi evidenco nakazila",'<div class="analysis-controls">'+plusChoice("payMonth","Mesec",monthChoices(),plus.payMonth)+'<label>Gospodinjstvo<select id="payment-household">'+opt("1",db.names[0],String(p.idx))+opt("2",db.names[1],String(p.idx))+'</select></label><label>Dejansko nakazilo (€)<input id="payment-amount" inputmode="decimal" value="'+esc(p.actual??"")+'"></label><label>Datum nakazila<input id="payment-date" type="date" value="'+esc(p.date)+'"></label><label>Oznaka<select id="payment-status">'+opt("confirmed","Ni označeno",selected.paymentStatus==="paid"?"paid":"confirmed")+opt("paid","Plačano",selected.paymentStatus==="paid"?"paid":"confirmed")+'</select></label></div><button class="primary" id="plus-save-payment">Shrani nakazilo</button>'):"")+
-          plusSection("Evidenca plačil",table(["Obdobje","Gospodinjstvo","Obračunano","Nakazilo","Razlika","Saldo gospodinjstva","Datum","Oznaka"],rows),"Tekoči saldo je ločen za vsako gospodinjstvo in vključuje le znane pare v izbranem obdobju. Oznaka plačila je ročna, neodvisna od matematične razlike.");
+          (selected&&canWrite()?plusSection("Uredi evidenco nakazila",'<div class="analysis-controls">'+plusChoice("payMonth","Mesec",filtered.slice().reverse().map(k=>[k,month(k)]),plus.payMonth)+'<label>Gospodinjstvo<select id="payment-household">'+opt("1",db.names[0],String(p.idx))+opt("2",db.names[1],String(p.idx))+'</select></label><label>Dejansko nakazilo (€)<input id="payment-amount" inputmode="decimal" value="'+esc(p.actual??"")+'"></label><label>Datum nakazila<input id="payment-date" type="date" value="'+esc(p.date)+'"></label><label>Oznaka<select id="payment-status">'+opt("confirmed","Ni označeno",selected.paymentStatus==="paid"?"paid":"confirmed")+opt("paid","Plačano",selected.paymentStatus==="paid"?"paid":"confirmed")+'</select></label></div><button class="primary" id="plus-save-payment">Shrani nakazilo</button>'):"")+
+          plusSection("Evidenca plačil",!filtered.length?"Za izbrana filtra ni plačil.":table(["Obdobje","Gospodinjstvo","Obračunano","Nakazilo","Razlika","Saldo gospodinjstva","Datum","Oznaka"],rows),"Tekoči saldo je ločen za vsako gospodinjstvo in vključuje le znane pare v izbranem obdobju. Oznaka plačila je ročna, neodvisna od matematične razlike.");
       }
       function docUrl(value){
         if(typeof value!=="string"||!value.trim())return null;
@@ -1987,6 +2087,36 @@
         const a=docUrl(r?.invoiceUrl)||docUrl(r?.historical?.invoices?.url),b=docUrl(r?.meterPhotoUrl);
         return [a?'<a href="'+esc(a)+'" target="_blank" rel="noopener noreferrer">Računi / mapa</a>':"—",b?'<a href="'+esc(b)+'" target="_blank" rel="noopener noreferrer">Odčitki / mapa</a>':"—"];
       }
+      function monthlyReport(k,r,scope){
+        const previous=db.rows[shift(k,-1)];
+        const total=moneyValue(r,scope);
+        const payment=paymentInfo(r);
+        const heading=scope?names()[scope-1]:"Celotna hiša";
+        const costs=scope?table(["Storitev","Znesek"],service.map((label,i)=>[label,euro(serviceValue(r,i,scope))]),["Skupaj",euro(total)]):costTable(r);
+        const indices=scope===1?[3,4,5,7]:scope===2?[6,8]:meters.map((_,i)=>i);
+        const rows=indices.map(i=>{
+          const start=numeric(r.historical?.meterStart?.[meterCols[i]])??numeric(r.startReadings?.[i])??numeric(previous?.readings?.[i]);
+          const end=numeric(r.readings?.[i])??numeric(r.historical?.meterEnd?.[meterCols[i]]);
+          return [esc(meterName(i)),fmt(start,0,3),fmt(end,0,3),usageFmt(r.usage?.[i],unit(i))];
+        });
+        if(!scope&&finite(r.historical?.meterEnd?.[6])&&!finite(r.usage?.[0]))
+          rows.unshift(["Elektrika ET",fmt(r.historical.meterStart?.[6]),fmt(r.historical.meterEnd[6]),qty(r.total)]);
+        const share=numeric(r.billDetails?.electricity?.allocated);
+        const power=scope===1?(share??r.pozrl):scope===2?(difference(r.total,share)??allocatedSever(r)):r.total;
+        const factors=Array.isArray(r.factors)?r.factors.map(percent).join(" / "):"";
+        return `<div class="print-report">
+          <div class="report-head"><div><b>MATAVUN · ${heading}</b><h2>${month(k)}</h2></div>
+          <div><strong>${euro(total)}</strong><br>Prejšnji mesec · ${euro(moneyValue(previous,scope))}</div></div>
+          <h3>Stroški gospodinjstva</h3>${costs}
+          ${!scope||payment.idx===scope?`<div class="payment-note"><b>Nakazilo · ${names()[payment.idx-1]}</b> · ${esc(payment.status)}<br>
+            Obračunano ${euro(payment.expected)} · nakazano ${euro(payment.actual)} ${dateSl(payment.date)} · razlika ${euro(payment.balance)}</div>`:""}
+          <h3>Števci ${dateSl(r.date)}</h3>
+          ${table(["Števec","Začetek","Konec","Poraba"],rows)}
+          <p>Elektrika · ${qty(power)}${factors?" · TČ (fiksno / topla voda / ogrevanje) "+factors:""}</p>
+          ${r.billDetails?.method==="Samodejna delitev stroškov"?
+            "<p>Fiksne stroške delimo na polovico, elektriko po pripadajoči porabi, odvoz smeti po številu oseb, vodo in dodatke po dogovorjenih deležih.</p>":""}`;
+      }
+
       function reportView(){
         if(!plus.reportMonth||!db.rows[plus.reportMonth])plus.reportMonth=lastConfirmed();
         if(!plus.reportYear)plus.reportYear=lastConfirmed().slice(0,4);
@@ -1996,8 +2126,7 @@
         const usageRows=usage.map(m=>[esc(m.label),fmtMetric(sumMetric(ks,r=>m.get(r)[0]),m)]);
         let content='<div class="print-report"><h2>Matavun · '+esc(title)+'</h2><p>'+esc(scope?db.names[scope-1]:"Celotna hiša")+' · '+ks.length+' potrjenih obdobij</p>'+table(["Storitev","Znesek"],costRows,["Skupaj",euro(costTotal)])+'<h3>Poraba</h3>'+table(["Kazalnik","Izmerjeno"],usageRows);
         if(plus.reportKind==="month"&&r){
-          if(scope===0)content+=table(["Storitev",...names(),"Skupaj"],service.map((s,i)=>[s,money(r.services?.[i]?.[1]),money(r.services?.[i]?.[2]),money(r.services?.[i]?.[0])]));
-          const p=paymentInfo(r);if(scope===0||scope===p.idx)content+='<p>Nakazilo ('+esc(db.names[p.idx-1])+'): '+euro(p.actual)+' · '+(p.date?dateSl(p.date):"datum ni vpisan")+' · razlika '+euro(p.balance)+'</p>';
+          content=monthlyReport(k,r,scope);
         }
         if(plus.reportKind==="year")content+='<h3>Mesečni pregled</h3>'+table(["Obdobje","Stroški","Elektrika"],ks.map(k=>[month(k),euro(moneyValue(db.rows[k],scope)),qty(scope===0?db.rows[k].total:scope===1?db.rows[k].pozrl:allocatedSever(db.rows[k]))]));
         content+='<p class="hint">Manjkajoči podatki niso vključeni; prikazani so potrjeni obračuni. Zneski so iz arhiva.</p></div>';
@@ -2010,25 +2139,77 @@
         const same=!!conf.last&&conf.last===db.revision,stamp=conf.time?new Date(conf.time).toLocaleString("sl-SI"):"Ni zabeleženo";
         return plusSection("Varnostne kopije",'<p><b>'+esc(same?"Google kopija je aktualna":"Google kopija ni potrjena kot aktualna")+'</b></p><p>Zadnja kopija: '+esc(stamp)+'</p>'+action("Nastavitve kopiranja",SETTINGS,current,"primary"),"Firestore ostaja osrednji arhiv. Google Preglednice potrebujejo veljavno prijavo za kopiranje.");
       }
-      const entered=(d,id)=>valid(num(d[id]));
-      function wizardView(k){
-        if(!isAdmin())return '<section class="box">Mesečni vnos je na voljo administratorju.</section>';
-        const target=nextPeriod(),closed=!!db.rows[k],d=draft(k),r=closed?db.rows[k]:compute(d,db.rows[shift(k,-1)]),latest=lastConfirmed();
-        if(!closed&&k!==target)return plusSection("Odpri naslednji obračun",action(month(target),PLUS.wizard,target,"primary"),"Najprej izpolni najstarejši nezaključeni mesečni obračun.");
-        const meterCount=meters.filter((_,i)=>entered(d,"r"+i)).length,billFields=["e","low","high","variable","vatLow","vatHigh","vatUse","water","wFixed","wUsed","waste","personsP","personsS","tel","subscription","extra","extraP","waterShare"],billCount=billFields.filter(id=>entered(d,id)).length,
-          factors=["fixed","hot","heat"].map(id=>num(d[id])),validFactors=factors.every(valid)&&Math.abs(add(factors)-100)<1e-6,
-          ready=!!r.cost&&!r.errors?.length,steps=[
-            ["Odčitki števcev",closed||meterCount===9&&dateValid(d.date),closed?"Potrjeno":meterCount+" / 9 odčitkov"+(dateValid(d.date)?" · datum vpisan":" · manjka datum"),1],
-            ["Faktorji toplotne črpalke",closed||validFactors,closed?"Potrjeno":validFactors?"Vsota 100 %":"Preveri vsoto faktorjev",1],
-            ["Računi",closed||billCount===billFields.length,closed?"Potrjeno":billCount+" / "+billFields.length+" postavk",2],
-            ["Kontrola in potrditev",closed,closed?"Obračun potrjen":ready?"Pripravljen na potrditev":"Dopolni obrazce",2],
-            ["Nakazilo in poročilo",closed&&r.paymentStatus==="paid",closed?"Obračun je dostopen":"Po potrditvi obračuna",closed?PLUS.payments:2]
-          ];
-        return plusSection("Mesečni obračun · "+month(k),'<div class="wizard">'+steps.map(([label,done,sub,t],i)=>'<div class="wizard-step"><span class="step-index '+(done?"done":"")+'">'+(done?"✓":i+1)+'</span><div><b>'+esc(label)+'</b><small>'+esc(sub)+'</small></div>'+action(done?"Preglej":"Odpri",t,k)+'</div>').join("")+'</div>'+
-          (closed?'<div class="tabs">'+action("Poročilo",PLUS.reports,k,"primary")+action("Naslednji obračun",PLUS.wizard,target)+'</div>':ready&&canWrite()?'<button class="primary" id="close">Potrdi obračun</button>':'<p class="hint">Obračun lahko potrdiš, ko vse kontrole uspejo.</p>'))+
-          plusSection("Kontrola obračuna",alertList(anomalies(k,r)))+
-          (ready?plusSection("Razdelitev stroškov",costTable(r)):"");
+
+      let wizardStep=null;
+      const stages=["Števci","TČ","Računi","Pregled","Zaključek"];
+      function foldImport(html,state,label){
+        if(!html) return "";
+        return `<details class="import-fold" ${state.rows||state.error||state.paste?"open":""}><summary>${label}</summary>${html}</details>`;
       }
+      function stageFor(r){
+        if(!dateValid(r.date)||r.errors.some(e=>e.startsWith("Datum"))||
+           r.readings.some((v,i)=>!valid(v)||!valid(r.usage[i]))||
+           r.errors.some(e=>e.startsWith("Preveri vsoto VT"))) return 0;
+        if(!r.parts) return 1;
+        return r.cost?3:2;
+      }
+      function stepButton(i,label,cls=""){
+        return `<button class="${cls}" data-step="${i}">${label}</button>`;
+      }
+      function refreshEntry(r){
+        const previous=db.rows[shift(current,-1)];
+        meters.forEach((name,i)=>{
+          const cell=$("use"+i);
+          if(!cell)return;
+          const change=deltaPct(r.usage[i],previous?.usage?.[i]);
+          cell.innerHTML=usageFmt(r.usage[i],unit(i))+
+            (finite(change)?`<small class="row-detail">${change>0?"+":""}${percent(change)}</small>`:"");
+        });
+        if($("factors")){
+          const total=sumKnown(...r.factors);
+          $("factors").innerHTML=`<div class="factor-bar">${r.factors.map(v=>`<i style="width:${valid(v)?Math.min(v,100):0}%"></i>`).join("")}</div>
+            <b>Skupaj ${percent(total)} ${finite(total)&&Math.abs(total-100)<1e-7?"✓":"· popravi na 100 %"}</b>`;
+        }
+        document.querySelectorAll(".invoice").forEach(box=>{
+          const inputs=[...box.querySelectorAll("input")];
+          const count=inputs.filter(el=>valid(num(el.value))).length;
+          box.querySelector("summary span").textContent=count===inputs.length?euro(num(inputs[0].value)):count+" / "+inputs.length;
+        });
+        if($("reading-check")){
+          const count=r.readings.filter((v,i)=>valid(v)&&valid(r.usage[i])).length;
+          $("reading-check").textContent=count+" / 9 veljavnih odčitkov"+(dateValid(r.date)?"":" · izberi datum");
+        }
+        if($("bill-check")) $("bill-check").textContent=r.cost?"Skupaj "+money(r.cost[0]):r.errors.join(" ");
+      }
+      function wizardView(k){
+        if(!isAdmin()) return "";
+        const closed=!!db.rows[k],target=nextPeriod();
+        if(!closed&&k!==target) return plusSection("Naslednji obračun",action(month(target),PLUS.wizard,target,"primary"));
+        const r=closed?db.rows[k]:compute(draft(k),db.rows[shift(k,-1)]);
+        if(closed) return plusSection("5 · Obračun potrjen · "+money(r.cost?.[0]),
+          costTable(r)+'<div class="tabs">'+action("Nakazilo",PLUS.payments,k)+action("Poročilo / PDF",PLUS.reports,k,"primary")+action("Naslednji mesec",PLUS.wizard,target)+'</div>');
+        if(!canWrite()) return "";
+        if(wizardStep===null) wizardStep=stageFor(r);
+        const step=wizardStep;
+        const steps=stages.map((label,i)=>`<button data-step="${i}" ${i===step?'aria-current="step"':""} ${i===4?"disabled":""}>${i+1} · ${label}</button>`).join("");
+        let body;
+        if(step===0) body=readings(r,false,true);
+        if(step===1) body=group("Deleži toplotne črpalke",{fixed:"Fiksno (%)",hot:"Topla voda (%)",heat:"Ogrevanje (%)"})+
+          '<div id="meter-calc">'+meterAllocation(r,false)+'</div>';
+        if(step===2) body=bills(r,false,true);
+        if(step===3){
+          const issues=anomalies(k,r);
+          body=plusSection("Delitev stroškov",costTable(r))+
+            (issues.length?plusSection("Preveri pred potrditvijo",alertList(issues)):"")+
+            (r.cost?'<details><summary>Podrobnosti izračuna</summary>'+meterAllocation(r,true)+billBreakdown(r,true)+'</details>':"");
+        }
+        const next=step<3?stepButton(step+1,stages[step+1]+" →","primary"):
+          r.cost?'<button class="primary" id="close">Potrdi · '+money(r.cost[0])+'</button>':
+          stepButton(stageFor(r),"Popravi · "+stages[stageFor(r)],"primary");
+        return `<div class="stages">${steps}</div>${body}
+          <div class="step-actions">${step?stepButton(step-1,"‹ Nazaj"):action("Domov",HOME,k)}${next}</div>`;
+      }
+
       function weatherPanel(ks){
         const intervals=ks.map(k=>({k,r:db.rows[k],interval:readingInterval(k)})).filter(x=>x.interval&&finite(safeMetric(x.r,2)));
         const w=plus.weather;
@@ -2101,7 +2282,7 @@
             if(raw&&(!/^\d+(?:[.,]\d+)?$/.test(raw)||!valid(num(raw))))throw Error("Vpiši veljaven nenegativen znesek.");
             if(d&&!dateValid(d))throw Error("Datum ni veljaven.");
             if(![1,2].includes(idx)||!["paid","confirmed"].includes(status))throw Error("Neveljavna izbira.");
-            next.paid=raw?Math.round(num(raw)*100)/100:null;next.paymentDate=d||null;next.paymentHousehold=idx;next.paymentStatus=status;
+            next.paid=raw?cents(num(raw))/100:null;next.paymentDate=d||null;next.paymentHousehold=idx;next.paymentStatus=status;
             if(!confirm("Shranim evidenco nakazila za "+month(k)+"?"))return true;
           }else{
             const invoice=$("report-invoice-url").value.trim(),meter=$("report-meter-url").value.trim();
@@ -2186,6 +2367,77 @@
         if(e.key==="Escape"){const open=document.querySelector("nav details[open]");if(open){open.querySelector("summary").focus();closeMenus();}}
       });
       document.addEventListener("focusin",e=>closeMenus(e.target.closest("nav details")));
+      function archiveCapacity(){
+        const size=archiveBytes(db);
+        return plusSection("Zasedenost arhiva",
+          `<meter min="0" max="${archiveLimit}" value="${size}"></meter> ${fmt(size/1000,1)} / ${archiveLimit/1000} kB
+          ${size>=archiveLimit*.85?'<p class="error">Arhiv se bliža omejitvi. Izvozi varnostno kopijo JSON.</p>':""}`);
+      }
+      function changeLabel(n,previous){
+        const pct=deltaPct(n,previous);
+        return finite(pct)?(pct>0?"+":"")+percent(pct):"—";
+      }
+      function costBars(end,scope=0){
+        const count=12;
+        const points=Array.from({length:count},(_,i)=>{
+          const key=shift(end,i-count+1);
+          return {key,value:moneyValue(db.rows[key],scope)};
+        });
+        const max=Math.max(1,...points.map(p=>p.value));
+        return '<div class="cost-bars">'+points.map(({key,value})=>{
+          const label=month(key)+" · "+euro(value);
+          return `<button title="${label}" aria-label="${label}" data-tab="0" data-k="${key}" ${finite(value)?"":"disabled"}>
+            <i style="height:${finite(value)?Math.max(2,value/max*92):0}px"></i>${monthShort[Number(key.slice(5))-1]}</button>`;
+        }).join("")+'</div>';
+      }
+      function homeMetrics(k,r){
+        const prev=db.rows[shift(k,-1)];
+        const metrics=[
+          ["Elektrika",x=>x?.total,"kWh"],
+          ["Toplotna črpalka",x=>x?.usage?.[2],"kWh"],
+          ["Topla voda",x=>sumKnown(x?.usage?.[5],x?.usage?.[6]),"m³"]
+        ];
+        const items=metrics.map(([title,get,unit])=>
+          `<div><small>${title}</small><strong>${usageFmt(get(r),unit)}</strong><small>${changeLabel(get(r),get(prev))}</small></div>`);
+        const paid=paymentInfo(r);
+        return `<section class="last-month">
+          <div><small>Zadnji obračun</small><h2>${month(k)}</h2></div>
+          <div><small>Skupaj · ${changeLabel(moneyValue(r),moneyValue(prev))}</small><strong>${money(r.cost?.[0])}</strong></div>
+          ${names().map((name,i)=>`<div><small>${name}</small><strong>${money(r.cost?.[i+1])}</strong></div>`).join("")}
+          ${action("Podrobnosti ›",0,k,"link")}</section>
+          <div class="home-grid">
+            <section class="box"><div class="row"><h2>Stroški · 12 mesecev</h2>${action("Statistika ›",4,k,"link")}</div>${costBars(k)}</section>
+            <section class="box"><h2>Poraba</h2><div class="measurements">${items.join("")}</div><small>Spremembe glede na prejšnji mesec</small></section>
+          </div>
+          <div class="row settlement"><span>Nakazilo · ${names()[paid.idx-1]} · ${paid.status}${finite(paid.balance)?" · saldo "+euro(paid.balance):""}</span>${action("Plačila ›",PLUS.payments,k,"link")}</div>`;
+      }
+      function yearSummary(){
+        const years=[...new Set(confirmedKeys().map(k=>k.slice(0,4)))].reverse();
+        if(!years.length) return "";
+        if(!years.includes(statsYear)) statsYear=years[0];
+        const scope=Number(statsScope);
+        const value=k=>moneyValue(db.rows[k],scope);
+        const months=confirmedKeys().filter(k=>k.startsWith(statsYear+"-")&&finite(value(k)));
+        const controls='<div class="analysis-controls">'+selectControl("stats-year","Leto",years.map(y=>[y,y]),statsYear)+
+          selectControl("stats-scope","Stroški za",[["0","Celotna hiša"],["1",db.names[0]],["2",db.names[1]]],statsScope)+'</div>';
+        if(!months.length)return plusSection("Letni pregled",controls+"Ni potrjenih zneskov.");
+        const sorted=months.slice().sort((a,b)=>value(a)-value(b));
+        const matched=months.filter(k=>finite(value(shift(k,-12))));
+        const total=add(months.map(value));
+        const change=changeLabel(add(matched.map(value)),add(matched.map(k=>value(shift(k,-12)))));
+        const upcoming=spanMonths(statsYear+"-01",statsYear+"-12").filter(k=>k>lastConfirmed());
+        const estimates=upcoming.map(k=>estimated(k,r=>moneyValue(r,scope)).value);
+        const forecast=months.length+upcoming.length===12 && estimates.every(finite) && upcoming.length
+          ?plusCard("Ocena do konca leta",euro(total+add(estimates)),upcoming.length+" mesecev po sezonski mediani"):"";
+        return plusSection("Letni pregled",controls+'<div class="plus-grid">'+
+          plusCard("Skupaj",euro(total),months.length+" potrjenih obdobij")+
+          plusCard("Povprečje",euro(total/months.length),"na obdobje")+forecast+
+          plusCard("Glede na leto prej",change,matched.length+" primerljivih obdobij")+
+          plusCard("Najmanj",euro(value(sorted[0])),month(sorted[0]))+
+          plusCard("Največ",euro(value(sorted.at(-1))),month(sorted.at(-1)))+'</div>'+
+          costBars(statsYear+"-12",scope));
+      }
+
       function homePage(){
         const k=lastConfirmed(),r=db.rows[k],next=nextPeriod(),pending=!!db.drafts[next],warnings=r?anomalies(k,r):[];
         const art=`<svg class="hills" aria-hidden="true" viewBox="0 0 510 210" xmlns="http://www.w3.org/2000/svg">
@@ -2199,9 +2451,13 @@
         <path fill="#f3d49e" d="M263 94V73H274V94Z"/><path fill="#153f3d" d="M319 167V141Q330 130 341 141V167Z M324 110h12v13h-12z M248 130h12v14h-12z M274 130h12v14h-12z"/>
         <path fill="#90be92" d="M65 210Q242 137 510 176V210Z"/><path fill="#468874" d="M159 210Q317 196 510 141V210Z"/><path fill="#286052" d="M278 210Q414 168 510 188V210Z"/>
         <path fill="none" stroke="#c7e5cd" stroke-width="2" d="M183 64q7-3 13 3q5-7 13-7 M212 43q7-3 12 3q3-6 10-6"/></svg>`;
-        const intro='<section class="welcome">'+art+'<div><h1>Hišni obračuni</h1><p>Poraba, skupni računi in delitev stroškov med gospodinjstvoma '+names().join(" in ")+'.</p>'+
-          (canWrite()?action((pending?"Nadaljuj":"Začni")+" · "+month(next),PLUS.wizard,next,"launch"):r?action("Odpri zadnji obračun",0,k,"launch"):"")+'</div></section>';
-        const highlight=r?'<section class="last-month"><div><small>Zadnji potrjeni obračun</small><h2>'+month(k)+'</h2></div><div><small>Stroški hiše</small><strong>'+money(r.cost?.[0])+'</strong></div><div><small>Elektrika</small><strong>'+qty(r.total)+'</strong></div>'+action("Podrobnosti ›",0,k,"link")+'</section>':'<p class="box">Prvi obračun še ni potrjen.</p>';
+        const step=stageFor(compute(draft(next),db.rows[shift(next,-1)]));
+        const intro=`<section class="welcome">${art}<div><h1>Hišni obračuni</h1>
+          ${canWrite()?`<p>${month(next)} · Korak ${step+1} od 5 · ${stages[step]}</p>
+            ${action(pending?"Nadaljuj obračun":"Začni obračun",PLUS.wizard,next,"launch")}`:
+            r?action("Odpri zadnji obračun",0,k,"launch"):""}</div></section>`;
+        const highlight=r?homeMetrics(k,r):'<p class="box">Prvi obračun še ni potrjen.</p>';
+
         const alert=warnings.length?'<button class="attention" data-tab="13" data-k="'+k+'">'+topicIcon(13)+'<span><b>'+month(k)+' · preveri odstopanja ('+warnings.length+')</b><small>'+esc([...new Set(warnings.map(w=>w.title))].slice(0,3).join(" · "))+'</small></span><i>›</i></button>':"";
         return '<div class="landing">'+intro+highlight+alert+'<div class="directory">'+sections.map(([name,ids])=>'<section><h2>'+name+'</h2>'+destinations(ids).filter(i=>i!==PLUS.wizard).map(i=>routeButton(i,k,"tile")).join("")+'</section>').join("")+'</div></div>';
       }
@@ -2303,22 +2559,38 @@
           part +=
             '<section><button id="reopen">Ponovno odpri obračun</button></section>';
         $("app").innerHTML = title + part;
+        if(!locked && [1,2,PLUS.wizard].includes(tab)) refreshEntry(preview);
         if(isAdmin() && cloudConflict) $("app").querySelectorAll("[data-field],#close,#reopen,#names,#paid-toggle,#import,#login,#restore,#sync,#unlink").forEach(el=>el.disabled=true);
         updateStatus();
       }
+      $("app").addEventListener("keydown",event=>{
+        if(event.key!=="Enter" || event.isComposing || !event.target.matches("input[data-field]"))return;
+        const inputs=[...$("app").querySelectorAll("input[data-field]")].filter(el=>el.offsetWidth && !el.disabled);
+        const index=inputs.indexOf(event.target);
+        const next=inputs.slice(index+1).find(el=>!el.dataset.field.startsWith("override"));
+        if(next){
+          event.preventDefault();
+          next.focus();
+          next.select();
+        }
+      });
       function saveInput(el) {
         let id = el.dataset.field;
         if (!canWrite() || !id || db.rows[current]) return;
-        if (!db.drafts[current]) db.drafts[current] = draft(current);
+        const previous = db.drafts[current];
+        db.drafts[current] = {...draft(current)};
         db.drafts[current][id] = el.value;
+        if(!persist()){
+          if(previous) db.drafts[current]=previous;
+          else delete db.drafts[current];
+          el.value=draft(current)[id]??"";
+          return;
+        }
         const r = row(current);
-        for (let i = 0; i < 9; i++)
-          if ($("use" + i))
-            $("use" + i).textContent = usageFmt(r.usage?.[i],unit(i));
         if ($("meter-total")) $("meter-total").textContent=usageFmt(r.total,"kWh");
         if ($("meter-calc")) $("meter-calc").innerHTML = meterAllocation(r,false);
         if ($("bill-calc")) $("bill-calc").innerHTML = billBreakdown(r,false);
-        persist();
+        refreshEntry(r);
       }
       function download(name, content, type = "application/json") {
         let url = URL.createObjectURL(new Blob([content], { type })),
@@ -2401,7 +2673,7 @@
                 .join("") +
               '</div><button id="names">Shrani imeni</button></section>'
             : "") +
-          membersPanel() +
+          archiveCapacity() + membersPanel() +
           '<section class="box"><h2>Google Preglednice</h2><p>Ob prvi povezavi nastane zasebna preglednica »Matavun – varnostne kopije«. Uporablja se ista kopija na vseh napravah. Po shranjevanju sprememb v Firestore se med veljavno Google prijavo kopija dopolni. Po izteku seje ponovno odobri dostop.</p><p class="hint">'+(conf.last&&conf.last===db.revision?"Kopija je aktualna · "+esc(new Date(conf.time).toLocaleString("sl-SI")):"Kopija čaka na prenos ali povezavo.")+'</p>' +
           "<details " +
           (!conf.client ? "open" : "") +
@@ -2652,6 +2924,7 @@
         if (t.id==="trend-type"){trend.type=t.value;trend.id=t.value==="cost"?"cost-all":"elec";render();}
         const fields={"trend-metric":"id","trend-scope":"scope","trend-from":"from","trend-to":"to","trend-unit":"unit","trend-compare":"compare"};
         if(fields[t.id]){if(t.value){trend[fields[t.id]]=t.value;render();}}
+        if(t.id==="stats-year"){statsYear=t.value;render();}
         if(t.id==="stats-scope"){statsScope=t.value;render();}
       });
       document.addEventListener("click", async (e) => {
@@ -2666,6 +2939,12 @@
         if(await plusClick(b))return;
         if(cloudRole==="viewer"&&!["print","csv"].includes(b.id))return;
         if(!canWrite()&& !["backup","status","print","csv","export"].includes(b.id))return;
+        if(b.dataset.step && tab===PLUS.wizard){
+          wizardStep=Number(b.dataset.step);
+          render();
+          window.scrollTo(0,0);
+          return;
+        }
         if(await meterImportClick(b.id))return;
         if(await invoiceClick(b.id))return;
         switch (b.id) {
@@ -2710,12 +2989,16 @@
             break;
           case "names": {
             const pair = [$("name0").value.trim(), $("name1").value.trim()];
-            if (pair.every(Boolean)) {
+            if (pair.every(name=>name && name.length<=40)) {
+              const previous = db.names;
               db.names = pair;
-              persist();
+              if(!persist()){
+                db.names = previous;
+                return;
+              }
               render();
               toast("Imeni shranjeni.");
-            }
+            } else toast("Vpiši obe imeni, največ 40 znakov.");
             break;
           }
           case "print":

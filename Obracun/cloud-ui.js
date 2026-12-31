@@ -58,6 +58,8 @@ function recoverPending(remote) {
   current=keys().at(-1)||now;year=current.slice(0,4);
   if((remote?.revision??null)!==baseRevision) cloudConflict={remote};
 }
+const archiveLimit=900000;
+const archiveBytes=data=>new TextEncoder().encode(JSON.stringify(data)).length;
 function cloudWrite() {
   if(!canWrite()) return false;
   const previousRevision=db.revision,previousChanged=db.changed;
@@ -70,7 +72,7 @@ function cloudWrite() {
       return false;
     }
     const next={...db,revision:crypto.randomUUID(),changed:new Date().toISOString()};
-    if(new TextEncoder().encode(JSON.stringify(next)).length>900000) throw Error("Arhiv presega omejitev te različice. Shrani JSON.");
+    if(archiveBytes(next)>archiveLimit) throw Error("Arhiv presega omejitev te različice. Shrani JSON.");
     db=next;
     storeOutbox();
     firstRun=false;pendingState=true;cloudMessage="";verifyResult="";
@@ -78,7 +80,7 @@ function cloudWrite() {
     return true;
   } catch(e) {
     db.revision=previousRevision;db.changed=previousChanged;
-    cloudMessage="Lokalno shranjevanje ni uspelo. Shrani JSON: "+cloudError(e);
+    cloudMessage="Sprememba ni shranjena. "+cloudError(e);
     updateStatus();toast(cloudMessage);return false;
   }
 }
@@ -325,8 +327,11 @@ async function cloudClick(b) {
     return true;
   }
   if(id==="paid-toggle"&&canWrite()&&db.rows[current]){
-    db.rows[current].paymentStatus=db.rows[current].paymentStatus==="paid"?"confirmed":"paid";
-    persist();render();return true;
+    const previous=db.rows[current];
+    db.rows[current]={...previous,paymentStatus:previous.paymentStatus==="paid"?"confirmed":"paid"};
+    if(!persist()) db.rows[current]=previous;
+    render();
+    return true;
   }
   return false;
 }
