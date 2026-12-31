@@ -4,6 +4,7 @@ function preference(name){
   return safeLocal(localKey(name));
 }
 function remember(name,value){
+  if(!isAdmin())return false;
   try{
     if(value===null) localStorage.removeItem(localKey(name));
     else localPut(localKey(name),value);
@@ -46,6 +47,7 @@ function serviceBars(r,scope){
   }).join("");
 }
 function annualBudget(key,total,projection){
+  if(!isAdmin())return "";
   const amount=preference(key);
   const remaining=amount-total;
   return `<div class="budget" data-key="${key}">

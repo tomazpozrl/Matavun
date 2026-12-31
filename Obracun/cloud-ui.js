@@ -146,6 +146,7 @@ function receivedRemote(remote) {
 function listenerError(error) {
   cloudMessage=cloudError(error);onlineSession=false;
   if(error?.code?.includes("permission-denied")) {
+    recordRole(null);
     // Drop private state from the interface immediately. A pending outbox remains under this UID.
     cloudPhase="denied"; cloudRole=null; db=blankState(); token=""; clearTimeout(syncTimer); clearTimeout(cloudTimer);
     cloudStops.forEach(stop=>stop());cloudStops=[];render();
@@ -159,6 +160,11 @@ function useBackupInfo(info) {
   updateStatus();
   if(tab===SETTINGS&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) render();
 }
+// An older admin cache or outbox must not override a newer role decision.
+const roleKey = () => storeKey + ".firebase.role." + account.uid;
+function recordRole(role){
+  try{localPut(roleKey(),role==="admin"?"admin":"readonly");}catch{}
+}
 async function beginCloudSession(user) {
   clearCloudSession();
   const epoch=cloudEpoch;
@@ -168,6 +174,7 @@ async function beginCloudSession(user) {
   try {
     let role=await cloudApi.role(user);
     if(epoch!==cloudEpoch)return;
+    recordRole(role);
     if(!["admin","viewer"].includes(role)) {
       cloudPhase="denied";cloudMessage="Ta Google račun nima dodeljene vloge. Administrator mora dodati njegov e-naslov.";render();return;
     }
@@ -183,7 +190,10 @@ async function beginCloudSession(user) {
     }
     if(epoch!==cloudEpoch)return;
     cloudStops.push(cloudApi.watchRole(user.email,roleNow=>{
-      if(epoch===cloudEpoch&&roleNow!==cloudRole)beginCloudSession(user);
+      if(epoch===cloudEpoch&&roleNow!==cloudRole){
+        recordRole(roleNow);
+        beginCloudSession(user);
+      }
     },e=>{if(epoch===cloudEpoch)listenerError(e)}));
     cloudStops.push(cloudApi.watch(role,r=>{if(epoch===cloudEpoch)receivedRemote(r)},e=>{if(epoch===cloudEpoch)listenerError(e)}));
     if(isAdmin()) cloudStops.push(cloudApi.watchBackup(info=>{if(epoch===cloudEpoch)useBackupInfo(info)},e=>{if(epoch===cloudEpoch)listenerError(e)}));
@@ -193,7 +203,9 @@ async function beginCloudSession(user) {
     // Offline access is only possible for an administrator whose same Firebase UID
     // previously loaded a verified local copy on this device.
     const cache=safeLocal(cacheKey()), outbox=safeLocal(pendingKey());
-    if(!navigator.onLine&&user.emailVerified&&(cache?.role==="admin"||outbox?.role==="admin")) {
+    const offlineAdmin=cloudRole!=="viewer" && safeLocal(roleKey())!=="readonly" &&
+      (cache?.role==="admin" || outbox?.role==="admin");
+    if(!navigator.onLine && user.emailVerified && offlineAdmin) {
       cloudRole="admin";cloudPhase="ready";onlineSession=false;
       applyCloudState(cache?.state?cache:null,true);
       if(outbox?.state){db={...validate(outbox.state),revision:outbox.state.revision,changed:outbox.state.changed};baseRevision=outbox.base??null;pendingState=true;firstRun=false;backupSeed=outbox.backupSeed||null;current=keys().at(-1)||now;year=current.slice(0,4);}

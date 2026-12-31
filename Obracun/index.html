@@ -692,6 +692,9 @@
         .directory{gap:9px}.directory section{padding:14px 6px 6px}
         .route{gap:8px}
       }
+      @media(min-width:731px){
+        .directory:has(>section:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+      }
       @media(max-width:730px){
         header nav{justify-content:space-between;gap:1px}
         header nav>button,.nav-group summary{font-size:clamp(11px,3.35vw,14px);padding:10px 6px;min-height:40px}
@@ -1198,8 +1201,13 @@
         restoringPage=true;
         try{go(e.state?.view??HOME,e.state?.period||lastConfirmed());}finally{restoringPage=false;}
       });
+      const PLUS={pump:7,price:8,heatmap:9,forecast:10,payments:11,reports:12,alerts:13,wizard:14};
+      const viewerPages=new Set([HOME,0,1,2,3,4,5,PLUS.pump,PLUS.price,PLUS.heatmap]);
+      function canOpen(t){
+        return isAdmin() || (cloudRole==="viewer" && viewerPages.has(t));
+      }
       function go(t, k = current) {
-        if (!Number.isInteger(t) || t<0 || t>SETTINGS || cloudPhase!=="ready" || !validKey(k) || (cloudRole==="viewer" && (t===SETTINGS||t===PLUS.wizard))) return;
+        if (!Number.isInteger(t) || t<0 || t>SETTINGS || cloudPhase!=="ready" || !validKey(k) || !canOpen(t)) return;
         if (firstRun && t!==SETTINGS) {tab=0;render();return;}
         if(current!==k){invoiceImport=blankInvoiceImport();meterImport=blankMeterImport();}
         if(t===PLUS.payments&&db.rows[k]){
@@ -1223,6 +1231,7 @@
         window.scrollTo(0, 0);
       }
       function action(label, t, k = current, cls = "") {
+        if(!canOpen(t)) return "";
         return (
           '<button class="' +
           cls +
@@ -1362,9 +1371,8 @@
           ) +
           '</div><div class="box"><h2>Razdelitev računov</h2>' +
           costTable(r) +
-          '<p class="hint">Nakazilo · ' +
-          money(r.paid == null ? null : cents(r.paid)) +
-          "</p></div></div>" +
+          (isAdmin()?'<p class="hint">Nakazilo · '+money(r.paid == null ? null : cents(r.paid))+'</p>':"")+
+          "</div></div>" +
           '<section class="box"><div class="row"><h2>Poraba elektrike</h2><b>' +
           fmt(r.total) +
           ' kWh</b></div><div class="share"><div style="width:' +
@@ -1384,7 +1392,7 @@
             .join("") +
           '</div></section><section class="row noprint"><div class="tabs">' +
           action("Delitev porabe", 1) + action("Delitev računov", 2) +
-          '<button id="print">Natisni / PDF</button></div>' +
+          (isAdmin()?'<button id="print">Natisni / PDF</button>':"")+"</div>" +
           (isAdmin() && !cloudConflict
             ? action(
                 db.rows[current] ? "Odčitki · " + month(next) : "Vnesi odčitke",
@@ -1665,7 +1673,7 @@
           table(["Postavka","Skupaj",...names()],lines,["Skupaj",...([0,1,2].map(j=>money(r.cost?.[j])))])+
           (locked?'<p class="hint">'+(b?(manual?"Ročni zgodovinski obračun; podrobni deleži niso izmišljeni.":"Potrjeni seštevki so ohranjeni; prikaz posameznih postavk je zaokrožen."):"Za to obdobje so na voljo le zbirni zneski.")+'</p>':"")+
           (locked&&Array.isArray(r.historical?.networkTariff)?'<p class="hint">Omrežnina: '+usageFmt(r.historical.networkTariff[0],"kWh")+' · '+m(r.historical.networkTariff[1])+' · '+usageFmt(r.historical.networkTariff[2],"€/kWh")+'</p>':"")+
-          (locked?'<p><b>Nakazilo:</b> '+m(r.paid)+'</p>':"")+
+          (locked&&isAdmin()?'<p><b>Nakazilo:</b> '+m(r.paid)+'</p>':"")+
           '</section>'+
           (!locked&&canWrite()?'<section class="row"><button class="primary" id="close" '+(errs.length||!r.cost?"disabled":"")+'>Potrdi obračun</button></section>':"");
       }
@@ -1879,7 +1887,8 @@
           selectControl("trend-type","Vrsta podatkov",[["cost","Stroški (€)"],["usage","Poraba"]],trend.type)+
           '<label>Kazalnik<select id="trend-metric">'+options+'</select></label>'+
           (m.split?selectControl("trend-scope","Gospodinjstvo",[["0","Skupaj"],["1",db.names[0]],["2",db.names[1]]],trend.scope):"")+
-          '<label>Od<input type="month" id="trend-from" value="'+esc(trend.from)+'" min="2007-01" max="'+esc(last)+'"></label><label>Do<input type="month" id="trend-to" value="'+esc(trend.to)+'" min="2007-01" max="'+esc(last)+'"></label>'+
+          (!isAdmin()?viewPeriod("trend-from","Od",trend.from)+viewPeriod("trend-to","Do",trend.to):
+          '<label>Od<input type="month" id="trend-from" value="'+esc(trend.from)+'" min="2007-01" max="'+esc(last)+'"></label><label>Do<input type="month" id="trend-to" value="'+esc(trend.to)+'" min="2007-01" max="'+esc(last)+'"></label>')+
           selectControl("trend-unit","Prikaz",[["month","Po mesecih"],["year","Po letih"]],trend.unit)+
           selectControl("trend-compare","Primerjava",[["none","Brez primerjave"],["year","Isti meseci leto prej"],["previous","Prejšnje enako dolgo obdobje"]],trend.compare)+
           '</div><div class="tabs presets"><button id="trend-lastyear">Zadnje leto v arhivu</button><button id="trend-last12">Zadnjih 12 mesecev</button><button id="trend-all">Od 2007</button></div></section>'+
@@ -1925,7 +1934,6 @@
       }
 
       // Extended analytics. All historic source rows are read-only; estimates never enter the archive.
-      const PLUS={pump:7,price:8,heatmap:9,forecast:10,payments:11,reports:12,alerts:13,wizard:14};
       const blankPlus=()=>({pumpFrom:"",pumpTo:"",pumpUnit:"year",priceFrom:"2007-01",priceTo:"",priceUnit:"year",mapMetric:"elec",mapScope:"0",forecastYear:"",saving:"10",payYear:"all",payMonth:"",payScope:"all",reportKind:"month",reportMonth:"",reportYear:"",reportScope:"0",alertMonth:"",weather:null,weatherStatus:"",weatherLoading:false});
       let plus=blankPlus();
       const lastConfirmed=()=>confirmedKeys().at(-1)||now;
@@ -1976,7 +1984,13 @@
       const plusChoice=(id,title,choices,selected)=>selectControl("plus-"+id,title,choices,selected);
       const yearOptions=(from=2007,to=Number(lastConfirmed().slice(0,4)))=>Array.from({length:Math.max(1,Math.min(120,to-from+1))},(_,i)=>String(to-i)).map(y=>[y,y]);
       const monthChoices=(confirmed=true)=>(confirmed?confirmedKeys():keys()).slice().reverse().map(k=>[k,month(k)]);
-      function monthControl(id,title,value){return '<label>'+esc(title)+'<input type="month" id="plus-'+id+'" value="'+esc(value)+'" min="2007-01" max="2099-12"></label>';}
+      function viewPeriod(id,title,value){
+        const months=[...new Set([...confirmedKeys(),value])].sort();
+        return selectControl(id,title,months.map(k=>[k,month(k)]),value);
+      }
+      function monthControl(id,title,value){
+        if(!isAdmin())return viewPeriod("plus-"+id,title,value);
+        return '<label>'+esc(title)+'<input type="month" id="plus-'+id+'" value="'+esc(value)+'" min="2007-01" max="2099-12"></label>';}
       function plusRange(type,first){
         const f=type+"From",t=type+"To",u=type+"Unit";
         if(!plus[f])plus[f]=first;
@@ -2040,9 +2054,9 @@
         const seasons=[...new Set(seasonKeys.map(sz))].map(y=>[y+"/"+String(+y+1),pumpSummary(seasonKeys.filter(k=>sz(k)===y))]);
         return controls+
           '<div class="plus-grid">'+plusCard("Poraba TČ",qty(s.pump),s.count+" obdobij")+plusCard("Delež v elektriki",percent(finite(s.share)?100*s.share:null),"Le obdobja z obema podatkoma")+plusCard("Povprečno na dan",qty(s.daily,"kWh/dan"),s.dayCount+" obdobij z veljavnim trajanjem")+plusCard("Ocenjeni variabilni strošek",euro(s.variable),s.variableCount+" obdobij s postavkami")+plusCard("Ocenjeni strošek z vsemi dajatvami",euro(s.allIn),s.allInCount+" obdobij; sorazmeren delež računa")+'</div>'+
-          efficiencyPanel(ks)+heatingCosts(ks)+plusSection("Poraba TČ",plusChart(gr.map(g=>({...g,value:g.pump})),"usage","kWh"))+
+          (isAdmin()?efficiencyPanel(ks):"")+heatingCosts(ks)+plusSection("Poraba TČ",plusChart(gr.map(g=>({...g,value:g.pump})),"usage","kWh"))+
           plusSection("Poraba, delitev in stroški",table(["Obdobje","TČ kWh","Fiksno kWh","Topla voda kWh","Ogrevanje kWh",...names().map(n=>n+" kWh"),"Delež elektrike","kWh/dan","Variabilno €","Ocenjeno skupaj €","Zapisi"],gr.map(g=>[g.label,qty(g.pump),qty(g.flat),qty(g.hot),qty(g.heat),...g.households.map(x=>qty(x)),percent(finite(g.share)?g.share*100:null),qty(g.daily,""),euro(g.variable),euro(g.allIn),g.count]),["Skupaj",qty(s.pump),qty(s.flat),qty(s.hot),qty(s.heat),...s.households.map(x=>qty(x)),percent(finite(s.share)?s.share*100:null),qty(s.daily,""),euro(s.variable),euro(s.allIn),s.count]),"Delitev po arhivskih faktorjih, kjer so na voljo. Strošek je ocena iz deleža elektrike, ne ločen račun; fiksni del faktorja TČ ni fiksni del računa.")+
-          plusSection("Ogrevalne sezone · oktober–april",table(["Sezona","TČ","Ogrevanje po faktorju","Ocenjeni strošek","Zapisi / 7"],seasons.map(([y,x])=>[y,qty(x.pump),qty(x.heat),euro(x.variable),x.count+" / 7"])),"Nepopolne sezone niso dopolnjene z ocenami.")+weatherPanel(ks);
+          plusSection("Ogrevalne sezone · oktober–april",table(["Sezona","TČ","Ogrevanje po faktorju","Ocenjeni strošek","Zapisi / 7"],seasons.map(([y,x])=>[y,qty(x.pump),qty(x.heat),euro(x.variable),x.count+" / 7"])),"Nepopolne sezone niso dopolnjene z ocenami.")+(isAdmin()?weatherPanel(ks):"");
       }
       function priceView(){
         const controls=plusRange("price","2007-01"),ks=rangeKeys(plus.priceFrom,plus.priceTo),s=matchedPrice(ks);
@@ -2405,14 +2419,17 @@
         "M9 5h12 M9 12h12 M9 19h12 M2 4l2 2 3-4 M2 11l2 2 3-4 M2 18l2 2 3-4"
       ];
       function topicIcon(i){return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+topicIcons[i]+'"/></svg>';}
-      function destinations(ids){return ids.filter(i=>i!==PLUS.wizard||canWrite());}
+      function visibleSections(){
+        return sections.map(([title,ids])=>[title,ids.filter(i=>canOpen(i)&&(i!==PLUS.wizard||canWrite()))])
+          .filter(([,ids])=>ids.length);
+      }
       function routeButton(i,k,cls=""){
         return '<button class="route '+cls+'" data-tab="'+i+'" data-k="'+(i===PLUS.wizard?nextPeriod():k)+'"'+(tab===i?' aria-current="page"':'')+'>'+topicIcon(i)+'<span>'+esc(tabs[i])+'</span></button>';
       }
       function navigation(){
         const k=tab===HOME?lastConfirmed():current;
-        return action("Domov",HOME,k,tab===HOME?"active":"")+sections.map(([label,ids])=>
-          '<details class="nav-group"><summary class="'+(ids.includes(tab)?"active":"")+'">'+label+'</summary><div class="flyout">'+destinations(ids).map(i=>routeButton(i,k)).join("")+'</div></details>').join("");
+        return action("Domov",HOME,k,tab===HOME?"active":"")+visibleSections().map(([label,ids])=>
+          '<details class="nav-group"><summary class="'+(ids.includes(tab)?"active":"")+'">'+label+'</summary><div class="flyout">'+ids.map(i=>routeButton(i,k)).join("")+'</div></details>').join("");
       }
       function closeMenus(except){
         document.querySelectorAll("nav details[open]").forEach(el=>{if(el!==except)el.open=false;});
@@ -2446,7 +2463,7 @@
         }).join("")+'</div>';
       }
       function homeMetrics(k,r){
-        const layout=preference("layout")||{};
+        const layout=isAdmin()?preference("layout")||{}:{};
         const prev=db.rows[shift(k,-1)];
         const metrics=[
           ["Elektrika",x=>x?.total,"kWh"],
@@ -2466,7 +2483,7 @@
             <section class="box" ${layout.usage===false?"hidden":""}><h2>Poraba</h2><div class="measurements">${items.join("")}</div><small>Spremembe glede na prejšnji mesec</small></section>
           </div>
           ${layout.split===false?"":costBreakdown(k,r)}
-          <div class="row settlement" ${layout.payment===false?"hidden":""}><span>Nakazilo · ${names()[paid.idx-1]} · ${paid.status}${finite(paid.balance)?" · saldo "+euro(paid.balance):""}</span>${action("Plačila ›",PLUS.payments,k,"link")}</div>`;
+          ${isAdmin()?`<div class="row settlement" ${layout.payment===false?"hidden":""}><span>Nakazilo · ${names()[paid.idx-1]} · ${paid.status}${finite(paid.balance)?" · saldo "+euro(paid.balance):""}</span>${action("Plačila ›",PLUS.payments,k,"link")}</div>`:""}`;
       }
       function yearSummary(){
         const years=[...new Set([now.slice(0,4),...confirmedKeys().map(k=>k.slice(0,4))])].sort().reverse();
@@ -2498,7 +2515,7 @@
       }
 
       function homePage(){
-        const k=lastConfirmed(),r=db.rows[k],next=nextPeriod(),pending=!!db.drafts[next],warnings=r?anomalies(k,r):[];
+        const k=lastConfirmed(),r=db.rows[k],next=nextPeriod(),pending=!!db.drafts[next],warnings=isAdmin()&&r?anomalies(k,r):[];
         const art=`<svg class="hills" aria-hidden="true" viewBox="0 0 510 210" xmlns="http://www.w3.org/2000/svg">
         <circle cx="356" cy="82" r="52" fill="#ffce88"/>
         <path fill="#669b8d" d="M0 173Q65 93 134 121T278 102T430 93L510 64V210H0Z"/>
@@ -2518,13 +2535,14 @@
         const highlight=r?homeMetrics(k,r):'<p class="box">Prvi obračun še ni potrjen.</p>';
 
         const alert=warnings.length?'<button class="attention" data-tab="13" data-k="'+k+'">'+topicIcon(13)+'<span><b>'+month(k)+' · preveri odstopanja ('+warnings.length+')</b><small>'+esc([...new Set(warnings.map(w=>w.title))].slice(0,3).join(" · "))+'</small></span><i>›</i></button>':"";
-        return '<div class="landing">'+intro+personalControls()+highlight+alert+'<div class="directory">'+sections.map(([name,ids])=>'<section><h2>'+name+'</h2>'+destinations(ids).filter(i=>i!==PLUS.wizard).map(i=>routeButton(i,k,"tile")).join("")+'</section>').join("")+'</div></div>';
+        return '<div class="landing">'+intro+(isAdmin()?personalControls():"")+highlight+alert+'<div class="directory">'+visibleSections().map(([name,ids])=>'<section><h2>'+name+'</h2>'+ids.filter(i=>i!==PLUS.wizard).map(i=>routeButton(i,k,"tile")).join("")+'</section>').join("")+'</div></div>';
       }
 
       function render() {
         applyTheme();
         if (cloudGate()) return;
-        if (cloudRole==="viewer" && (tab===SETTINGS||tab===PLUS.wizard)) tab=HOME;
+        if(!canOpen(tab)) tab=HOME;
+        if(!isAdmin() && tab<=2 && !db.rows[current]) current=lastConfirmed();
         if (firstRun && tab!==SETTINGS) {
           $("notice").innerHTML=cloudNotice();
           $("app").innerHTML=migrationPanel();updateStatus();return;
@@ -2535,7 +2553,12 @@
         if(tab===HOME){$("app").innerHTML=homePage();updateStatus();return;}
         const r = row(current),
           locked = !!db.rows[current];
-        const period =
+        if(!isAdmin() && tab<=2 && !locked){
+          $("app").innerHTML='<section class="box">Ni potrjenih obračunov.</section>';
+          updateStatus();
+          return;
+        }
+        const period = !isAdmin() && tab<=2 ? selectControl("period","Obračunski mesec",monthChoices(),current) :
           '<div class="period">' +
           action("‹", tab, shift(current, -1)) +
           '<input aria-label="Obračunski mesec" id="period" type="month" value="' +
@@ -2546,7 +2569,7 @@
         const subtitle =
           (tab <= 2||tab===PLUS.wizard)
             ? (locked
-                ?                 r.paymentStatus==="paid" ? "Plačano" : "Potrjeno"
+                ?                 isAdmin() && r.paymentStatus==="paid" ? "Plačano" : "Potrjeno"
                 : cloudRole==="viewer"?"Ni potrjeno":"Osnutek") +
               " · " +
               month(current)
@@ -2579,12 +2602,9 @@
             ) +
             ".</section>";
         }
-        if (cloudRole==="viewer" && tab<=2 && !locked) {
-          part='<section class="box">Za izbrani mesec še ni potrjenega obračuna. Izberi drugo obdobje ali odpri Arhiv.</section>';
-        }
         if (tab === 2 && locked && isAdmin() && !cloudConflict)
           part += '<section class="row"><button id="paid-toggle">'+(r.paymentStatus==="paid"?"Označi kot neplačano":"Označi kot plačano")+'</button></section>';
-        if (locked && tab<=2) part+=historicalPanel(r,tab);
+        if (isAdmin() && locked && tab<=2) part+=historicalPanel(r,tab);
         if (tab === 3) part = trends();
         if (tab === 4) part = statistics();
         if (tab === 5) part = records();
@@ -2597,8 +2617,8 @@
         if (tab === PLUS.reports) part = reportView();
         if (tab === PLUS.alerts) part = alertsView();
         if (tab === PLUS.wizard) part = wizardView(current);
-        if(tab===0&&locked){const a=anomalies(current,r);if(a.length)part+=plusSection("Opozorila · "+a.length,alertList(a.slice(0,3))+action("Vsa opozorila",PLUS.alerts,current));}
-        if(tab<=2&&locked&&(r.invoiceUrl||r.meterPhotoUrl))part+=plusSection("Dokumenti",docLinks(r).join(" · "));
+        if(isAdmin()&&tab===0&&locked){const a=anomalies(current,r);if(a.length)part+=plusSection("Opozorila · "+a.length,alertList(a.slice(0,3))+action("Vsa opozorila",PLUS.alerts,current));}
+        if(isAdmin()&&tab<=2&&locked&&(r.invoiceUrl||r.meterPhotoUrl))part+=plusSection("Dokumenti",docLinks(r).join(" · "));
         if((tab===1||tab===2)&&!locked&&canWrite()&&current===nextPeriod())part='<div class="noprint">'+action("Mesečni obračun",PLUS.wizard,current)+'</div>'+part;
         if (tab === SETTINGS) {
           part = settings();
@@ -2970,6 +2990,7 @@
       }
       $("app").addEventListener("input", (e) => {
         const t=e.target;
+        if(!isAdmin())return;
         if(t.id==="meter-import-text"){meterImport.text=t.value;meterImport.rows=null;meterImport.error="";const preview=document.querySelector(".meter-import-preview");if(preview)preview.hidden=true;return;}
         if(t.dataset.meterImportValue){const r=meterImport.rows?.find(x=>x.id===t.dataset.meterImportValue);if(r)r.value=t.value;return;}
         if(t.id==="invoice-text"){invoiceImport.text=t.value;invoiceImport.rows=null;invoiceImport.error="";const preview=document.querySelector(".invoice-preview");if(preview)preview.hidden=true;return;}
@@ -2980,9 +3001,10 @@
       });
       $("app").addEventListener("change", (e) => {
         let t = e.target;
+        if(!isAdmin() && t.tagName!=="SELECT")return;
         if(t.dataset.meterImportCheck){const r=meterImport.rows?.find(x=>x.id===t.dataset.meterImportCheck);if(r)r.selected=t.checked;return;}
         if(t.dataset.invoiceCheck){const r=invoiceImport.rows?.find(x=>x.id===t.dataset.invoiceCheck);if(r)r.selected=t.checked;return;}
-        localChange(t);
+        if(isAdmin() || t.id==="breakdown-scope")localChange(t);
         if(plusChange(t))return;
         if (t.id === "period") go(tab, t.value);
         if (t.id==="trend-type"){trend.type=t.value;trend.id=t.value==="cost"?"cost-all":"elec";render();}
@@ -2996,13 +3018,13 @@
         if (!b || b.disabled) return;
         if(await cloudClick(b))return;
         if(cloudPhase!=="ready")return;
-        if(localAction(b.id))return;
+        if(isAdmin() && localAction(b.id))return;
         if (b.dataset.tab) return go(+b.dataset.tab, b.dataset.k);
         if(["trend-lastyear","trend-last12","trend-all"].includes(b.id)){
           const [first,last]=bounds();trend.to=last;trend.from=b.id==="trend-all"?"2007-01":b.id==="trend-last12"?shift(last,-11):last.slice(0,4)+"-01";trend.unit=b.id==="trend-all"?"year":"month";render();return;
         }
+        if(!isAdmin())return;
         if(await plusClick(b))return;
-        if(cloudRole==="viewer"&&!["print","csv"].includes(b.id))return;
         if(!canWrite()&& !["backup","status","print","csv","export"].includes(b.id))return;
         if(b.dataset.step && tab===PLUS.wizard){
           wizardStep=Number(b.dataset.step);

@@ -207,21 +207,71 @@ test("Obračun, lokalno shranjevanje in prikaz", async t => {
   await page.emulateMedia({colorScheme:"light"});
   await page.evaluate(()=>{
     cloudRole="viewer";
-    db.drafts={};
+    applyCloudState({state:db,revision:db.revision},true);
     go(HOME);
   });
+  const published=await page.evaluate(()=>JSON.stringify(db));
+  assert.equal(await page.evaluate(()=>Object.keys(db.drafts).length),0);
+  assert.deepEqual(await page.locator("nav summary").allTextContents(),["Obračuni","Analize"]);
   await page.click(".launch");
   assert.equal(await page.evaluate(()=>tab),0);
-  await page.evaluate(()=>go(PLUS.wizard,nextPeriod()));
-  assert.equal(await page.evaluate(()=>tab),0);
-  await page.evaluate(()=>go(PLUS.reports,lastConfirmed()));
-  assert.equal(await page.locator("#plus-save-docs").count(),0);
-  await page.selectOption("#plus-reportScope","2");
-  assert.match(await page.innerText(".print-report"),/124,50/);
+  await page.selectOption("#period",{index:1});
+  assert.equal(await page.evaluate(()=>current),await page.evaluate(()=>confirmedKeys().at(-2)));
+  for(const id of [6,10,11,12,13,14,16]){
+    await page.evaluate(id=>go(id,lastConfirmed()),id);
+    assert.equal(await page.evaluate(()=>tab),0);
+  }
+  for(const width of [360,1280]){
+    await page.setViewportSize({width,height:844});
+    for(const id of [15,0,1,2,3,4,5,7,8,9]){
+      await page.evaluate(id=>go(id,lastConfirmed()),id);
+      assert.equal(await page.evaluate(()=>tab),id);
+      assert.equal(await page.locator("input,textarea,[contenteditable=true]").count(),0);
+      assert.equal(await page.locator("[data-tab]").evaluateAll(links=>links.every(el=>canOpen(Number(el.dataset.tab)))),true);
+      assert.doesNotMatch(await page.innerText("#app"),/Evidenca|Nakazilo|Plačila|Poročila|Opozorila|Shrani|Predloga|plačano/i);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    }
+  }
+  await page.evaluate(()=>go(1,nextPeriod()));
+  assert.equal(await page.evaluate(()=>current),latest);
+  assert.match(await page.innerText("#app"),/Elektrika VT/);
+  await page.evaluate(()=>go(2,lastConfirmed()));
+  assert.match(await page.innerText("#app"),/175,00/);
+  await page.evaluate(()=>go(3));
+  await page.selectOption("#trend-type","usage");
+  assert.equal(await page.inputValue("#trend-type"),"usage");
+  assert.equal(await page.evaluate(()=>cloudWrite()),false);
+  assert.equal(await page.evaluate(()=>remember("theme","light")),false);
+  assert.equal(await page.evaluate(()=>JSON.stringify(db)),published);
+  await page.evaluate(()=>{
+    tab=PLUS.payments;
+    render();
+  });
+  assert.equal(await page.evaluate(()=>tab),15);
+
   await page.evaluate(()=>{
     db=blankState();
     go(HOME);
   });
   assert.match(await page.innerText("#app"),/Prvi obračun/);
+  // A verified downgrade must take priority over an old administrator outbox.
+  const roles=await page.evaluate(async()=>{
+    const user={...account,emailVerified:true};
+    const published={state:demoData(),revision:"published"};
+    cloudApi={
+      role:async()=>"viewer",
+      read:async role=>role==="viewer"?published:null,
+      watchRole:()=>()=>{},
+      watch:()=>()=>{}
+    };
+    await beginCloudSession(user);
+    const onlineRole=cloudRole;
+    const pending=safeLocal(pendingKey())?.role;
+    Object.defineProperty(navigator,"onLine",{value:false,configurable:true});
+    cloudApi.role=async()=>{throw Error("offline")};
+    await beginCloudSession(user);
+    return [onlineRole,pending,canWrite(),cloudRole];
+  });
+  assert.deepEqual(roles,["viewer","admin",false,null]);
   assert.deepEqual(errors,[]);
 });
