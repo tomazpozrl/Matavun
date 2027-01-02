@@ -7483,7 +7483,7 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
 return GLTFLoader})();
 const T=THREE,$=id=>document.getElementById(id),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,1,5000),topcam=new T.OrthographicCamera(-250,250,250,-250,1,3000),orbit=new OrbitControls(cam,R.domElement),world=new T.Group(),sun=new T.DirectionalLight(0xfff6e8,2),hemi=new T.HemisphereLight(0xfffaff,0xd3c5b6,1.8)
 $('stage').prepend(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio));scene.background=new T.Color(0xebeae4);scene.add(world,sun,hemi);sun.position.set(-530,1100,560);R.shadowMap.enabled=true;sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-1050,right:1050,top:1050,bottom:-1050,far:2800});sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0003;sun.shadow.normalBias=.7
-const roomDefaults={room:500,extra:120,balW:160,balH:215,offset:0,leaves:2,doorW:90,doorH:210,doorGap:12,doorSide:0,beech:'#e1b486',entryCol:'#c99461',bal:'#873d2b',balID:7,balPic:''}
+const roomDefaults={room:500,extra:120,balW:90,balH:215,offset:0,leaves:1,straightW:90,straightGap:15,sideW:90,sideGap:12,innerH:210,radH:60,radGap:10,radColor:"#f6f5f0",doorW:90,doorH:210,doorGap:12,doorSide:0,beech:'#e1b486',entryCol:'#c99461',bal:'#873d2b',balID:7,balPic:''}
 let s={...roomDefaults,w:367.7,d:400,h:252.5,a:147.9,b:114,entry:120,low:120,win:140,sill:90,wh:125,mid:200,cur:1,wall:'#f4f0e5',floor:'#d8bda4',frame:'#873d2b',sash:'#873d2b',cap:'#bf894f',counterID:0,capID:0,frameID:7,sashID:7,framePic:'',sashPic:'',capPic:'',counterPic:'',fabric:'#d6c6ad',floorMat:'Keramika',front:'#f2efe6',counter:'#bf894f',tile:'#d1c9ba',height:86.3,depth:61,upper:149.4,end:221.8,light:1,items:[]}
 const table=()=>({kind:0,name:'Miza',type:'Pravokotna',base:'Štiri noge',w:140,d:80,h:76,x:123,z:258,y:0,r:90,c:'#c3925c',leg:'#393935',mat:'Hrast',url:''}),chair=()=>({kind:1,name:'Stol',type:'Oblazinjen',w:44,d:49,h:84,x:60,z:220,y:0,r:90,c:'#59776a',leg:'#453b31',mat:'Tkanina',url:''})
 s.items=[table(),...[57,189].flatMap(x=>[222,294].map(z=>({...chair(),x,z,r:x===57?90:-90})))]
@@ -7803,7 +7803,7 @@ let pl=B(p*(j+.5),-.7,z+len/2,p-.12,.75,len-.13,s.beech,'grain16'),uv=pl.geometr
 for(let k=8;k<12;k++)uv.setXY(k,uv.getY(k)*len/128+v*.11,uv.getX(k)*.35+v*.1)
 n++;z+=len}}
 B(W/2,.08,d,W,.35,1.8,'#a78864')
-side(0);B(W-extra/2,0,d-5,extra,h,10,wall);B(W-extra/2,0,d+.8,extra,7,1.6,s.beech,'grain16')
+
 side(3)
 for(let [z,t] of [[d,L],[U,E]])if(t>z){B(-5,0,(z+t)/2,10,h,t-z,wall);B(.8,0,(z+t)/2,1.6,7,t-z,s.beech,'grain16')}
 B(-5,balH,M,10,h-balH,balW,wall).userData.lintel=true
@@ -7815,23 +7815,45 @@ B(-1,6,center,1,balH-12,span-.6,'#a0c9d6','Steklo')
 for(let e of [-1,1])trim('bal',3,6,center+e*(span/2-3.3),6,balH-12,6)
 trim('bal',3,6,center,6,12,span-12);trim('bal',3,balH-12,center,6,6,span-12)
 if(!j){B(7,94,center+span/2-3,3,14,2,'#acaaab','Inox');B(10,104,center+span/2-8,3,2,12,'#eaeceb','Inox')}}
-for(let i=0;i<2;i++){
-let right=i===1,axis=right?room:W
-side(right?1:2)
-group.position.set(W,0,right?E:0)
-if(right)group.rotation.y=Math.PI/2
-// local x follows the wall towards the corner
-if(right)group.position.set(W,0,E);else group.position.set(0,0,E)
-if(right===!!s.doorSide){
-let R=right?doorGap+doorW:axis-doorGap,A=R-doorW,mid=(R+A)/2
-for(let [x,y] of [[0,A],[R,axis]])if(y>x){B((x+y)/2,0,5,y-x,h,10,wall);B((x+y)/2,0,-.8,y-x,7,1.6,s.beech,'grain16')}
-B(mid,doorH,5,doorW,h-doorH,10,wall).userData.lintel=true
-for(let x of [A+3,R-3])B(x,0,2,6,doorH,10,s.entryCol,'grain16')
-B(mid,doorH-6,2,doorW-12,6,10,s.entryCol,'grain16')
-let leaf=B(mid,1,4,doorW-13,doorH-7,4,s.entryCol,'grain16'),uv=leaf.geometry.attributes.uv
-for(let t=0;t<uv.count;t++)uv.setXY(t,uv.getY(t),uv.getX(t))
-B(A+13,94,1,4,14,3,'#b4b1ac','Inox');B(A+18,104,-2,13,2,3,'#cac9c6','Inox')
-}else{B(axis/2,0,5,axis,h,10,wall);B(axis/2,0,-.8,axis,7,1.6,s.beech,'grain16')}}
+// Radiator on the stretch of left wall beyond the balcony.
+let length=E-U-2*s.radGap,cz=(E+U)/2
+if(length>=10){
+ const white=s.radColor,top=12+s.radH
+ B(7,12,cz,9,s.radH,length,'#999a99')
+ const ribs=Math.ceil(length/3.5),spacing=length/ribs
+ for(let i=0;i<ribs;i++){
+  let z=cz-length/2+spacing*(i+.5)
+  B(12,13,z,1.4,s.radH-2,spacing*.88,white)
+  B(7,top,z,6,.25,spacing*.48,'#888782')
+ }
+ for(let z of [cz-length*.38,cz+length*.38])B(7,0,z,2,12,2,white)
+}
+function partition(index,x,z,rotation,span,openings){
+ side(index);group.position.set(x,0,z);group.rotation.y=rotation
+ function solid(a,b){
+  if(b<=a)return
+  B((a+b)/2,0,5,b-a,h,10,wall)
+  B((a+b)/2,0,-.8,b-a,7,1.6,s.beech,'grain16')
+ }
+ let end=0
+ for(let [a,width,height] of openings){
+  let b=a+width,mid=(a+b)/2
+  if(a<end||b>span+.001||height>=h||width<30)continue
+  solid(end,a);end=b
+  B(mid,height,5,width,h-height,10,wall).userData.lintel=true
+  for(let post of [a+3,b-3])B(post,0,2,6,height,10,s.entryCol,'grain16')
+  B(mid,height-6,2,width-12,6,10,s.entryCol,'grain16')
+  let leaf=B(mid,1,4,width-13,height-7,4,s.entryCol,'grain16'),uv=leaf.geometry.attributes.uv
+  for(let t=0;t<uv.count;t++)uv.setXY(t,uv.getY(t),uv.getX(t))
+  B(a+13,94,1,4,14,3,'#b4b1ac','Inox');B(a+18,104,-2,13,2,3,'#cac9c6','Inox')
+ }
+ solid(end,span)
+}
+partition(0,W,d,Math.PI,extra,[[s.straightGap,s.straightW,s.innerH]])
+let rightDoors=s.doorSide?[[doorGap,doorW,doorH]]:[]
+rightDoors.push([room-s.sideGap-s.sideW,s.sideW,s.innerH])
+partition(1,W,E,Math.PI/2,room,rightDoors)
+partition(2,0,E,0,W,s.doorSide?[]:[[W-doorGap-doorW,doorW,doorH]])
 group=world}
 
 function build(){
@@ -7909,21 +7931,22 @@ orbit.addEventListener('change',draw)
 function view(n){$('tip').textContent='Vleci za zasuk · približaj s prstoma · tapni predmet za izbor';isolated=false;mode=n;orbit.enabled=n!==1;let x=(s.w-s.b)/2,z=s.d/2;orbit.target.set(x,75,z);cam.position.set(x+255,525,z+535);cam.fov=42
 let W=s.w-s.b+s.extra,E=s.d+s.room
 if(n===6){orbit.target.set(W/2,80,E*.52);cam.position.set(W/2+E*.83,80+E*.99,E*1.04);cam.fov=49}
+if(n===10){cam.position.set(45,150,s.d+Math.min(305,s.room-20));orbit.target.set(W-55,103,s.d+42);cam.fov=65}
 if(n===7){cam.position.set(W*.63,158,E-40);orbit.target.set(108,96,s.d-45);cam.fov=63}
-if(n===8){cam.position.set(W-22,140,s.d+s.room*.5+s.offset+45);orbit.target.set(0,104,s.d+s.room*.5+s.offset);cam.fov=54}
+if(n===8){let mid=s.d+s.room*.5+s.offset;cam.position.set(W-22,145,mid+28);orbit.target.set(0,99,(mid-s.balW/2+E)/2);cam.fov=56}
 if(n===9){cam.position.set(105,166,s.d-114);orbit.target.set(W*.47,113,E-15);cam.fov=73}
 if(n===4){cam.position.set(213,s.sill+s.wh*.55,s.mid+12);orbit.target.set(0,s.sill+s.wh*.5,s.mid);cam.fov=52}
 if(n===5){cam.position.set((s.w-s.b-s.entry)/2+50,s.low+100,s.d-161);orbit.target.set((s.w-s.b-s.entry)/2,s.low,s.d+5);cam.fov=52}
 if(n===3){cam.position.set(196,166,200);orbit.target.set(195,97,35);cam.fov=51}
 if(n===2){cam.position.set(s.w-s.b-s.entry/2,157,s.d-3);orbit.target.set(x,105,68);cam.fov=76}
-cam.updateProjectionMatrix();orbit.update();$('views').innerHTML=[[6,'Celota'],[1,'Tloris'],[0,'Kuhinja'],[7,'Iz dnevne'],[9,'V dnevno'],[8,'Balkon'],[2,'Vhod'],[3,'Pult']].map(([i,l])=>btn(l,'view('+i+')',n===i)).join('')+btn('Prerez','cut=!cut;view(mode)',cut);resize()}
+cam.updateProjectionMatrix();orbit.update();$('views').innerHTML=[[6,'Celota'],[1,'Tloris'],[0,'Kuhinja'],[7,'Iz dnevne'],[9,'V dnevno'],[8,'Balkon'],[10,'Prehod'],[2,'Vhod'],[3,'Pult']].map(([i,l])=>btn(l,'view('+i+')',n===i)).join('')+btn('Prerez','cut=!cut;view(mode)',cut);resize()}
 function resize(){let {clientWidth:w,clientHeight:h}=$('stage'),a=w/h;R.setSize(w,h,false);cam.aspect=a;cam.zoom=mode===6?Math.min(.94,a*.9):mode===3?Math.min(1,a*.82):mode===2?Math.min(1,a*1.1):Math.min(.86,a*.99);cam.updateProjectionMatrix();let W=Math.max(s.w,s.w-s.b+s.extra),E=s.d+s.room,t=Math.max(E*(h<500?1.56:1.32),W*1.18/a)/2;Object.assign(topcam,{left:-t*a,right:t*a,top:t,bottom:-t});topcam.position.set(W/2,1700,E/2);topcam.up.set(0,0,-1);topcam.lookAt(W/2,0,E/2);topcam.updateProjectionMatrix();draw()}
 new ResizeObserver(resize).observe($('stage'))
 function record(){hist.push(JSON.stringify(s));if(hist.length>24)hist.shift()}
 function undo(){if(hist.length){s=JSON.parse(hist.pop());selected=0;refresh()}}
 const btn=(l,f,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+f+'">'+l+'</button>',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
 function edit(k,v){let a=tab?s:s.items[selected];record();a[k]=typeof a[k]==='number'?Number(v):v;if(!tab&&k==='type'&&a.kind)delete a.sid;if(!tab&&k==='base'&&a.preset!=null&&v!==specs[a.preset][0])delete a.preset;if(!tab&&a.type==='Okrogla'){if(k==='d')a.w=a.d;else a.d=a.w}
-if(!Number.isInteger(s.leaves)||s.balW+2*Math.abs(s.offset)>s.room||s.doorW+s.doorGap>(s.doorSide?s.room:s.w-s.b+s.extra)||Math.max(s.balH,s.doorH)>=s.h||s.mid<s.win/2||s.mid+s.win/2>s.d||s.sill+s.wh>s.h||s.w-s.b<=s.entry||s.a<=s.depth+58||s.a>=s.d||s.upper>=s.end||s.upper<=s.height||s.end>s.h){s=JSON.parse(hist.pop());alert('Preveri mere prostora, okna in omaric.')}refresh()}
+if(s.straightW+s.straightGap>s.extra||s.sideGap+s.sideW+(s.doorSide?s.doorGap+s.doorW:0)>s.room||s.innerH>=s.h||s.room/2-s.offset-s.balW/2<2*s.radGap+10||s.radH+13>s.h||!Number.isInteger(s.leaves)||s.balW+2*Math.abs(s.offset)>s.room||s.doorW+s.doorGap>(s.doorSide?s.room:s.w-s.b+s.extra)||Math.max(s.balH,s.doorH)>=s.h||s.mid<s.win/2||s.mid+s.win/2>s.d||s.sill+s.wh>s.h||s.w-s.b<=s.entry||s.a<=s.depth+58||s.a>=s.d||s.upper>=s.end||s.upper<=s.height||s.end>s.h){s=JSON.parse(hist.pop());alert('Preveri mere prostora, okna in omaric.')}refresh()}
 function field(k,l,opts=null,min=1,max=600){let a=tab?s:s.items[selected],v=a[k],ev=' onchange="if(this.checkValidity()) edit(\''+k+'\',this.value);else this.reportValidity()"'
 return '<label>'+l+(Array.isArray(opts)?'<select'+ev+'>'+opts.map((t,i)=>'<option value="'+(typeof v==='number'?i:t)+'" '+((typeof v==='number'?i:t)===v?'selected':'')+'>'+t+'</option>').join('')+'</select>':'<input '+(opts==='text'?'type=text':typeof v==='number'?'type=number step=any min='+min+' max='+max:'type=color')+' value="'+esc(v)+'"'+ev+'>')+'</label>'}
 function fields(rows){return rows.map(r=>field(...r)).join('')}
@@ -7933,7 +7956,7 @@ let o=s.items[selected],html=''
 if(!tab){html=(o?.kind?seatMenu(o)+catalogue(o):catalogue(o)+seatMenu(o))+'<h3>Jedilni komplet</h3><div class=line>'+btn('+ Miza','add(0)')+btn('+ Stol','add(1)')+btn('Kopija','add(2)')+'</div><select class=full onchange="selected=+this.value;refresh()">'+s.items.map((a,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+esc(a.name)+' · '+(i+1)+' / '+esc(a.type)+'</option>').join('')+'</select>'
 if(o)html+=field('name','Ime','text')+(o.glb?btn('Odstrani GLB','record();delete s.items[selected].glb;refresh()'):field('type','Oblika',o.kind?['Oblazinjen','Letvice','Naslonjala']:['Pravokotna','Ovalna','Okrogla'])+(o.kind?'':field('base','Podnožje',types)))+'<h3>Mere in položaj · cm</h3>'+fields([['w',o.kind?'Širina':'Dolžina',null,10],['d',o.kind?'Globina':'Širina',null,10],['h','Višina',null,15],['x','X · z leve',null,-300],['z','Z · od kuhinje',null,-300,s.d+s.room],['y','Y · od tal',null,0],['r','Zasuk °',null,-360,360]])+(o.glb?'<p>Uvoženi model ohrani svoje materiale.</p>':fields([['mat','Material',mats],['c','Barva'],['leg','Ogrodje']]))+'<div class=line>'+(o.kind&&o.sid==null?btn('Za vse stole','applyAll()'):'')+btn('Odstrani','record();s.items.splice(selected,1);selected=0;refresh()')+'</div><hr><b>Model iz trgovine</b>'+field('url','Povezava','text')+'<p>Prilepi povezavo in vnesi mere. Shrani projekt in ga skupaj s povezavo pošlji v klepet za pripravo modela. Tu lahko uvoziš samostojno datoteko GLB brez stiskanja Draco.</p>'+btn('Uvozi GLB','modelFile.click()')
 }else if(tab===1)html='<h3>Stene · cm</h3>'+fields([['w','Kuhinjska stena',null,310],['d','Leva stena',null,200,900],['h','Strop',null,210],['a','Desni krak'],['b','Prečna stena',null,0],['entry','Vhod desno'],['low','Višina zidu'],['wall','Stene'],['floorMat','Tla',['Keramika',...mats.slice(1)]],['floor','Barva tal']])+'<h3>Dvokrilno okno</h3><small>Mere okna so ocenjene.</small>'+fields([['mid','Sredina od kuhinje'],['win','Širina'],['wh','Višina'],['sill','Parapet'],['cur','Zavese',['Brez','Kratke','Dolge']],['fabric','Blago'],['light','Svetloba ×',null,.1,3]])
-else if(tab===4)html='<h3>Dnevna soba · cm</h3><div class=line>'+btn('Celota','view(6)')+btn('Iz dnevne','view(7)')+btn('V dnevno','view(9)')+'</div>'+fields([['room','Dolžina',null,220,900],['extra','Razširitev desno',null,0,500],['beech','Laminat · bukev']])+'<h3>Balkonska vrata</h3><small>Odmik od sredine v smeri proti vhodnim vratom. Za odmik proti kuhinji vnesi negativno število.</small>'+fields([['balW','Širina',null,65,350],['balH','Višina',null,150,350],['leaves','Število kril',null,1,2],['offset','Odmik',null,-400,400]])+'<div class=line>'+btn('Pogled','view(8)')+btn('Dekorji','tab=3;refresh()')+'</div><h3>Vhodna vrata</h3>'+fields([['doorSide','Stena',['Spodnja','Desna']],['doorGap','Od vogala',null,0,600],['doorW','Širina',null,60,220],['doorH','Višina',null,150,350],['entryCol','Barva vrat']])+'<small>Mere vrat so ocenjene. Širina sobe se izračuna iz širine jedilnice in razširitve.</small>';else if(tab===3)html=woodUI();else html='<h3>Kuhinja Burger · cm</h3>'+fields([['height','Višina pulta',null,60,115],['depth','Globina pulta',null,52,80],['upper','Viseče od tal'],['end','Zgornji rob'],['front','Fronte'],['tile','Ploščice']])+'<p>Razpored elementov sledi načrtu. Širina zadnjega elementa se prilagaja steni. Wild Oak · Silk mat · inox. Ocenjena stranica talnih ploščic 33 cm, stenskih 8 cm.</p>'
+else if(tab===4)html='<h3>Dnevna soba · cm</h3><div class=line>'+btn('Celota','view(6)')+btn('Iz dnevne','view(7)')+btn('V dnevno','view(9)')+'</div>'+fields([['room','Dolžina',null,220,900],['extra','Razširitev desno',null,0,500],['beech','Laminat · bukev']])+'<h3>Balkonska vrata</h3><small>Odmik od sredine v smeri proti vhodnim vratom. Za odmik proti kuhinji vnesi negativno število.</small>'+fields([['balW','Širina',null,65,350],['balH','Višina',null,150,350],['leaves','Število kril',null,1,2],['offset','Odmik',null,-400,400]])+'<div class=line>'+btn('Pogled','view(8)')+btn('Dekorji','tab=3;refresh()')+'</div><h3>Radiator ob balkonu</h3><small>Dolžina se prilagodi steni od balkonskih vrat do vogala.</small>'+fields([['radH','Višina',null,20,180],['radGap','Odmik na koncih',null,0,180],['radColor','Barva']])+'<h3>Vrata ob prehodu</h3>'+btn('Pogled na prehod','view(10)')+'<p>Odmika merimo od skupnega vogala.</p>'+fields([['straightW','Naravnost · širina',null,60,200],['straightGap','Odmik',null,0,400],['sideW','Desno · širina',null,60,200],['sideGap','Odmik',null,0,500],['innerH','Višina obeh',null,150,300]])+'<h3>Vhodna vrata</h3>'+fields([['doorSide','Stena',['Spodnja','Desna']],['doorGap','Od vogala',null,0,600],['doorW','Širina',null,60,220],['doorH','Višina',null,150,350],['entryCol','Vsa notranja vrata']])+'<small>Mere vrat so ocenjene. Širina sobe se izračuna iz širine jedilnice in razširitve.</small>';else if(tab===3)html=woodUI();else html='<h3>Kuhinja Burger · cm</h3>'+fields([['height','Višina pulta',null,60,115],['depth','Globina pulta',null,52,80],['upper','Viseče od tal'],['end','Zgornji rob'],['front','Fronte'],['tile','Ploščice']])+'<p>Razpored elementov sledi načrtu. Širina zadnjega elementa se prilagaja steni. Wild Oak · Silk mat · inox. Ocenjena stranica talnih ploščic 33 cm, stenskih 8 cm.</p>'
 $('panel').innerHTML=html;build();if(tab===3)samples();if(isolated)solo();else resize()}
 function add(n){if(n===2&&!s.items[selected])return;record();let o=n===2?{...s.items[selected],z:s.items[selected].z+50}:n?chair():table();selected=s.items.push(o)-1;refresh()}
 function applyAll(){record();let a=s.items[selected];s.items.forEach((b,i)=>{if(b.kind)s.items[i]={...a,x:b.x,y:b.y,z:b.z,r:b.r}});refresh()}
