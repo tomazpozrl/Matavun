@@ -7483,17 +7483,9 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
 return GLTFLoader})();
 const T=THREE,$=id=>document.getElementById(id),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,1,5000),topcam=new T.OrthographicCamera(-250,250,250,-250,1,3000),orbit=new OrbitControls(cam,R.domElement),world=new T.Group(),sun=new T.DirectionalLight(0xfff6e8,2),hemi=new T.HemisphereLight(0xfffaff,0xd3c5b6,1.8)
 $('stage').prepend(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio));scene.background=new T.Color(0xebeae4);scene.add(world,sun,hemi);sun.position.set(-530,1100,560);R.shadowMap.enabled=true;sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-1050,right:1050,top:1050,bottom:-1050,far:2800});sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0003;sun.shadow.normalBias=.7
-const roomDefaults={
-triW:180,triD:88,triH:87,triX:133,triZ:5,triR:180,triSeat:44,triArm:15,triArmH:62,triColor:'#a69c90',triLeg:'#423832',
-duoW:150,duoD:88,duoH:87,duoX:5,duoZ:125,duoR:-90,duoSeat:44,duoArm:15,duoArmH:62,duoColor:'#a69c90',duoLeg:'#423832',
-coffeeW:110,coffeeD:56,coffeeH:42,coffeeX:133,coffeeZ:135,coffeeR:0,coffee:'#ffffff',coffeeLeg:'#ffffff',topT:3,coffeeID:4,coffeePic:'',
-apricot:'#f1b58b',border:5,railH:16,railD:18,railOver:22,
-tvLeft:120,leftAcross:1,rightAcross:0,handles:0,tvW:120,tvD:42,tvH:55,tvX:2,tvZ:11,tvR:0,tv:'#873d2b',tvID:7,tvPic:'',openW:30,frontTV:'#ffedc3',pullTV:'#b4aaa0',
-balLink:0,balSash:'#873d2b',balSashID:7,balSashPic:'',balGlass:'#a0c9d6',balHandle:'#acaaab',balFrame:6,balLeaf:6,
-room:500,extra:120,balW:90,balH:215,offset:0,leaves:1,straightW:90,straightGap:15,sideW:90,sideGap:12,innerH:210,radH:60,radGap:10,radColor:"#f6f5f0",doorW:90,doorH:210,doorGap:12,doorSide:0,entryCol:'#c99461',bal:'#873d2b',balID:7,balPic:''}
-let s={...roomDefaults,w:367.7,d:400,h:252.5,a:147.9,b:114,entry:120,low:120,win:140,sill:90,wh:125,mid:200,cur:1,wall:'#f4f0e5',floor:'#d8bda4',frame:'#873d2b',sash:'#873d2b',cap:'#bf894f',counterID:0,capID:0,frameID:7,sashID:7,framePic:'',sashPic:'',capPic:'',counterPic:'',fabric:'#d6c6ad',floorMat:'Keramika',front:'#f2efe6',counter:'#bf894f',tile:'#d1c9ba',height:86.3,depth:61,upper:149.4,end:221.8,light:1,items:[]}
+const roomDefaults={"triW":180,"triD":88,"triH":87,"triX":133,"triZ":5,"triR":180,"triSeat":44,"triArm":15,"triArmH":62,"triColor":"#962133","triLeg":"#423832","duoW":150,"duoD":88,"duoH":87,"duoX":5,"duoZ":140,"duoR":-90,"duoSeat":44,"duoArm":15,"duoArmH":62,"duoColor":"#962133","duoLeg":"#423832","coffeeW":110,"coffeeD":56,"coffeeH":42,"coffeeX":133,"coffeeZ":135,"coffeeR":0,"coffee":"#ffffff","coffeeLeg":"#ffffff","topT":3,"coffeeID":4,"coffeePic":"","apricot":"#f1b58b","border":5,"railH":16,"railD":18,"railOver":22,"tvLeft":132,"leftAcross":1,"rightAcross":0,"handles":0,"tvW":132,"tvD":48,"tvH":55,"tvX":3,"tvZ":15,"tvR":0,"tv":"#873d2b","tvID":7,"tvPic":"","openW":52,"frontTV":"#ffedc3","pullTV":"#b4aaa0","balLink":1,"balSash":"#bf894f","balSashID":0,"balSashPic":"","balGlass":"#a0c9d6","balHandle":"#acaaab","balFrame":6,"balLeaf":6,"room":500,"extra":120,"balW":90,"balH":215,"offset":0,"leaves":1,"straightW":90,"straightGap":15,"sideW":90,"sideGap":12,"innerH":210,"radH":60,"radGap":10,"radColor":"#f6f5f0","doorW":90,"doorH":210,"doorGap":12,"doorSide":0,"entryCol":"#c99461","bal":"#bf894f","balID":0,"balPic":""}
+let s={...roomDefaults,"beech":"#e1b486","w":367.7,"d":400,"h":252.5,"a":147.9,"b":114,"entry":100,"low":120,"win":140,"sill":90,"wh":125,"mid":200,"cur":1,"wall":"#ffffff","floor":"#d8bda4","frame":"#bf894f","fabric":"#d6c6ad","floorMat":"Keramika","front":"#f2efe6","counter":"#bf894f","tile":"#cdb196","height":86.3,"depth":61,"upper":149.4,"end":221.8,"light":2.1,"items":[{"kind":0,"name":"Aldo","type":"Pravokotna","base":"Poševne z okvirjem","w":140,"d":80,"h":76,"x":95,"z":312,"y":0,"r":90,"c":"#d9ad81","leg":"#252427","mat":"Wild Oak","url":"https://www.prima-pohistvo.si/raztegljiva-miza-crna-aldo.html","preset":8,"mm":25},{"kind":1,"name":"Stol","type":"Oblazinjen","w":44,"d":49,"h":84,"x":57,"z":286,"y":0,"r":90,"c":"#808080","leg":"#453b31","mat":"Tkanina","url":""},{"kind":1,"name":"Stol","type":"Oblazinjen","w":44,"d":49,"h":84,"x":57,"z":340,"y":0,"r":90,"c":"#808080","leg":"#453b31","mat":"Tkanina","url":""},{"kind":1,"name":"Stol","type":"Oblazinjen","w":44,"d":49,"h":84,"x":139,"z":286,"y":0,"r":-90,"c":"#808080","leg":"#453b31","mat":"Tkanina","url":""},{"kind":1,"name":"Stol","type":"Oblazinjen","w":44,"d":49,"h":84,"x":139,"z":340,"y":0,"r":-90,"c":"#808080","leg":"#453b31","mat":"Tkanina","url":""}],"counterID":0,"capID":0,"frameID":0,"sashID":0,"cap":"#bf894f","sash":"#bf894f","counterPic":"","capPic":"","sashPic":"","framePic":""}
 const table=()=>({kind:0,name:'Miza',type:'Pravokotna',base:'Štiri noge',w:140,d:80,h:76,x:123,z:258,y:0,r:90,c:'#c3925c',leg:'#393935',mat:'Hrast',url:''}),chair=()=>({kind:1,name:'Stol',type:'Oblazinjen',w:44,d:49,h:84,x:60,z:220,y:0,r:90,c:'#59776a',leg:'#453b31',mat:'Tkanina',url:''})
-s.items=[table(),...[57,189].flatMap(x=>[222,294].map(z=>({...chair(),x,z,r:x===57?90:-90})))]
 const start=JSON.stringify(s),hist=[],models=new Map(),walls=[],mats=['Wild Oak','Hrast','Oreh','Mat','Kovina','Tkanina','Kamen','Steklo']
 let selected=0,tab=0,mode=0,cut=true,group=world,cache={},drag=null
 const rad=x=>x*Math.PI/180
@@ -8017,7 +8009,22 @@ else{B(m,U,15,l,E-U,30,darkGap);B(m,U+.12,31,l-.35,E-U-.24,2,front);if(l===45){B
 if(l>10&&l<65)pull(x+([16.6,116.6].includes(x)||side&&x===0?l-4:4),U+13,32,true)}
 x+=l}
 }
-sub(66.1,0,0);run(w-66.1,[15,40,60,1.6,45,50,w-277.7],[16.6,40,60,45,45,30,w-302.7])
+sub(66.1,0,0);run(w-66.1,[15,40,60,1.6,45,50,w-277.7],[16.6,40,60,45,45,Math.min(30,w-304.7)])
+// Corner unit between the end of the sink run and the return.
+const cornerStart=Math.min(302.7,w-32),arm=w-cornerStart,face=32
+sub(cornerStart,0,0)
+group.name='Kotna L omarica'
+B(arm/2,U,15,arm,E-U,30,'#83796b')
+B(arm-15,U,(D+30)/2,30,E-U,D-30,'#83796b')
+if(arm>face){
+ const door=arm-face
+ B(door/2,U+.16,31,door-.4,E-U-.32,2,front)
+ if(door>12)pull(4,U+13,32,true)
+}
+sub(w,0,0,-90)
+group.name='Kotna L omarica · desno'
+B((D+face)/2,U+.16,31,D-face-.4,E-U-.32,2,front)
+tiled(0,H,D,U-H,8,tile,'walltile',true)
 sub(w,0,D,-90);run(a-D,[a-D-57.9,50,7.9],[a-D-40,40],true)
 group=world;B(33,0,28,66,10,50,'#b3ada4');B(33,10,29,66,E-10,58,front)
 for(let [y,t] of [[10,H-10],[H,E-H]])B(36,y+.2,59,59.7,t-.4,2,front)
