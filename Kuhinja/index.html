@@ -1,7 +1,7 @@
 <!doctype html><html lang="sl"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Kuhinja in jedilnica</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#253f39;background:#eeede7;font:14px system-ui;height:100dvh;display:flex;flex-direction:column}header,nav,footer,.line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{background:#fff;padding:14px 20px;border-bottom:1px solid #ddd}strong{font: bold 22px Georgia;margin-right:auto}button,input,select{font:inherit;color:inherit;min-width:0;background:white;border:1px solid #d8ded9;border-radius:8px;padding:8px;cursor:pointer}button:hover,button.on,.primary{background:#20594e;color:white}main{display:grid;grid-template-columns:1fr 326px;min-height:0;flex:1}article{position:relative;min-width:0;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}nav,footer{position:absolute;left:12px;right:12px;justify-content:center}nav{top:12px}footer{bottom:10px;font-size:12px;pointer-events:none}footer span{padding:7px 12px;border-radius:14px;background:#ffffffec}aside{background:#fff;overflow:auto;padding:16px}h3{margin:18px 0 10px;font: bold 18px Georgia}label{display:flex;align-items:center;justify-content:space-between;margin:6px 0;gap:6px}label input,label select{width:46%}input[type=color]{height:35px;padding:3px}select.full,input.full{width:100%;margin:4px 0}small,p{font-size:12px;color:#627570;line-height:1.55}.line>*{flex:auto}hr{border:0;border-top:1px solid #ddd;margin:15px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:bold}#info{font-size:13px;background:#edf4ef;padding:10px;border-radius:8px;line-height:1.6;margin-top:12px} @media(max-width:750px){main{grid-template-columns:100%;grid-template-rows:51% 49%}header{padding:7px}strong{font-size:17px}button{padding:7px;font-size:12px}aside{padding:12px}nav{top:5px;left:2px;right:2px}footer{bottom:3px}footer span{font-size:10px} }
-</style>
+.catalog{background:#edf4ef;border-radius:12px;padding:12px;margin-top:12px}.catalog select{margin:9px 0}.catalog p{margin:7px 0}.catalog a{color:#20594e}.catalog .line{margin:5px 0}.catalog button{font-size:13px}</style>
 <header><strong>Kuhinja in jedilnica</strong><button onclick="undo()">↶ Nazaj</button><button onclick="loadFile.click()">Odpri</button><button class=primary onclick="save()">Shrani</button></header>
 <main><article id=stage><nav id=views></nav><footer><span id=tip>Vleci za zasuk · približaj s prstoma · tapni predmet za izbor</span></footer></article>
 <aside><div class=line id=tabs></div><div id=panel></div><div id=info></div><details><summary>Kako urejam prostor?</summary><p>Mere so v cm. X meri od leve stene, Z od kuhinjske stene, Y od tal. Pri pohištvu je izhodišče sredina spodaj. V tlorisu povleci mizo ali stol. V 3D z desnim gumbom ali dvema prstoma premikaš pogled. Prerez skrije stene na strani opazovalca.</p><p>Za primerjavo shrani vsako različico v svojo datoteko JSON. Odpreš jo z gumbom Odpri. Pred zapiranjem shrani spremembe.</p><button onclick="if(confirm('Povrnem začetni načrt?')){record();s=JSON.parse(start);selected=0;refresh()}">Začetni načrt</button></details></aside></main>
@@ -7486,7 +7486,7 @@ $('stage').prepend(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio));s
 let s={w:367.7,d:400,h:252.5,a:147.9,b:114,entry:120,low:120,win:140,sill:90,wh:125,mid:200,cur:1,wall:'#f4f0e5',floor:'#d8bda4',frame:'#fcfaf1',fabric:'#d6c6ad',floorMat:'Keramika',front:'#f2efe6',counter:'#bf894f',tile:'#d1c9ba',height:86.3,depth:61,upper:149.4,end:221.8,light:1,items:[]}
 const table=()=>({kind:0,name:'Miza',type:'Pravokotna',base:'Štiri noge',w:140,d:80,h:76,x:123,z:258,y:0,r:90,c:'#c3925c',leg:'#393935',mat:'Hrast',url:''}),chair=()=>({kind:1,name:'Stol',type:'Oblazinjen',w:44,d:49,h:84,x:60,z:220,y:0,r:90,c:'#59776a',leg:'#453b31',mat:'Tkanina',url:''})
 s.items=[table(),...[57,189].flatMap(x=>[222,294].map(z=>({...chair(),x,z,r:x===57?90:-90})))]
-const start=JSON.stringify(s),hist=[],models=new Map(),walls=[],mats=['Hrast','Oreh','Mat','Kovina','Tkanina','Kamen','Steklo']
+const start=JSON.stringify(s),hist=[],models=new Map(),walls=[],mats=['Wild Oak','Hrast','Oreh','Mat','Kovina','Tkanina','Kamen','Steklo']
 let selected=0,tab=0,mode=0,cut=true,group=world,cache={},drag=null
 const rad=x=>x*Math.PI/180
 const patterns={}
@@ -7530,11 +7530,71 @@ function mesh(geo,x,y,z,c,k='Mat'){let o=new T.Mesh(geo,material(c,k));o.positio
 function B(x,y,z,w,h,d,c,k){return mesh(new T.BoxGeometry(w,h,d),x,y+h/2,z,c,k)}
 function C(x,y,z,w,h,d,c,k){let m=mesh(new T.CylinderGeometry(.5,.5,h,48),x,y+h/2,z,c,k);m.scale.set(w,1,d);return m}
 function sub(x,y,z,r=0){group=new T.Group();world.add(group);group.position.set(x,y,z);group.rotation.y=rad(r);return group}
+const links=["https://www.prima-pohistvo.si/miza-140x90-arvio-ngp238216.html","https://www.prima-pohistvo.si/raztegljiva-miza-crna-aldo.html","https://www.prima-pohistvo.si/raztegljiva-miza-crna-zula.html","https://www.prima-pohistvo.si/miza-cross-ngp238241.html","https://www.prima-pohistvo.si/miza-ikano.html","https://www.prima-pohistvo.si/miza-idis.html","https://www.prima-pohistvo.si/miza-raztegljiva-crna-davos.html","https://www.prima-pohistvo.si/miza-liam.html","https://www.prima-pohistvo.si/jedilniski-sestav-miza-ikano-in-6-foteljev-brigita.html","https://www.prima-pohistvo.si/jedilniski-sestav-miza-idis-in-6-stolov-mia.html","https://www.prima-pohistvo.si/okrogla-miza-fi-120-bela-aruna.html","https://www.prima-pohistvo.si/miza-okrogla-fi-100-crna-teo.html","https://www.prima-pohistvo.si/okrogla-raztegljiva-miza-fi-120-bela-aruna.html","https://www.prima-pohistvo.si/miza-ikano-ngp238227.html","https://www.xxxlesnina.si/p/p-b-jedilna-miza-masivno-divji-hrast-divji-hrast-002748013904","https://www.xxxlesnina.si/p/cantus-jedilna-miza-hrast-artisan-crna-000675022312","https://www.xxxlesnina.si/p/livetastic-jedilna-miza-furnirano-hrast-siva-barve-hrasta-001125032801","https://www.xxxlesnina.si/p/cantus-jedilna-miza-hrast-artisan-crna-000675022320","https://www.xxxlesnina.si/p/cantus-jedilna-miza-barve-hrasta-000675009495"]
+links[19]='https://www.prima-namjestaj.hr/stol-na-razvlacenje-arezzo.html'
+const types=['Štiri noge','Sredinska','U-okvir','Dvojni steber','Zvezda','Križ','Poševne','Stožčaste','Dvojni lok','Dvojni X','Les in kovina']
+const palette={'Chalet':'#c7945c','Artisan':'#c79865','Divji hrast':'#ba824b','Hrast':'#d0a570','Ontario':'#bd905f'}
+const sets=[
+['Cantus Santorin',130,85,18,3,'Hrast',0,76,'#b78755'],
+['Cantus Santorin',120,80,20,3,'Hrast',160,76,'#b78755'],
+['Cantus Ibiza',130,90,15,8,'Artisan'],
+['Cantus Ibiza',138,90,17,8,'Artisan'],
+['Livetastic',120,120,14,7,'Divji hrast',0,75,'#ad7845'],
+['MID.YOU',120,120,16,6,'Hrast',0,75,'#65635e'],
+['Arvio',140,90,0,4],['Arezzo',120,80,19,0,'Hrast',220,75,'#bf905a'],
+['Aldo',140,80,1,0,'Chalet',180],['Zula',140,90,2,2,'Chalet',180],
+['Cross',138,90,3,5],['Cross raztegljiva',138,90,3,5,'Chalet',178,77,'#ae8052'],
+['Teo',100,100,11,1],['Aruna',120,120,10,10,'Chalet',0,76,'#edeae1'],
+['Davos',160,90,6,3,'Chalet',210],['Liam',160,90,7,6],['Ikano',160,90,4,9],['Idis',160,90,5,4],
+['Aldo',160,90,1,0,'Chalet',200],['Zula',160,90,2,2,'Chalet',200],['Ikano',180,90,13,9],['Idis',180,90,5,4]
+].map(([name,w,d,id,b,wood='Chalet',ext=0,h=76,leg='#292929'],i)=>({name,w,d,id,b,wood,ext,h,leg,shop:i<6?'Lesnina':'Prima',round:w===d,series:[1,2,4,5,6,7,10,11,13,16].includes(id)||i===11}))
+links[20]='https://www.xxxlesnina.si/p/cantus-jedilna-miza-barve-hrasta-000675009434'
+function choose(i,long=false){
+if(i==='')return
+let m=sets[i],old=s.items[selected];record()
+if(!old||old.kind){selected=s.items.findIndex(o=>!o.kind);if(selected<0)selected=s.items.push(table())-1;old=s.items[selected]}
+s.items[selected]={...table(),x:old.x,y:old.y,z:old.z,r:old.r,name:m.name,w:long?m.ext:m.w,h:m.h,d:m.d,c:palette[m.wood],leg:m.leg,mat:'Wild Oak',type:m.round?'Okrogla':'Pravokotna',base:types[m.b],url:links[m.id],preset:+i}
+tab=0;refresh()}
+function catalogue(o){
+let i=o?.preset,m=sets[i],t='<div class="catalog"><b>Izberi mizo</b><select class=full id=presets onchange="choose(this.value)"><option value="">Lesnina in Prima · '+sets.length+' različic</option>'
+for(let [label,fn] of [['Lesnina',a=>a.shop==='Lesnina'],['Prima',a=>a.shop==='Prima'&&a.w<=150],['Prima · nad 150 cm',a=>a.w>150]]){
+t+='<optgroup label="'+label+'">'
+sets.forEach((v,j)=>{if(fn(v))t+='<option value="'+j+'" '+(i===j?'selected':'')+'>'+v.name+' · '+(v.round?'Ø '+v.w:v.w+(v.ext?'–'+v.ext:'')+' × '+v.d)+'</option>'});t+='</optgroup>'}
+t+='</select>'
+if(m){
+t+='<div class=line>'+btn('‹','choose('+(i+sets.length-1)%sets.length+')')+'<b style="text-align:center">'+m.shop+' · '+m.name+'</b>'+btn('›','choose('+(i+1)%sets.length+')')+'</div><p>'+o.w+' × '+o.d+' × '+o.h+' cm · '+(o.c===palette[m.wood]?m.wood:'po meri')+'<br>'+o.base+' · <a target="_blank" rel="noopener noreferrer" href="'+links[m.id]+'">'+(m.id===19?'Prima HR':m.series?'Serija pri trgovcu':'Izdelek')+' ↗</a></p>'
+if(m.ext)t+='<div class=line>'+btn('Zloži · '+m.w,'lengthen(false)',o.w===m.w)+btn('Raztegni · '+m.ext,'lengthen(true)',o.w===m.ext)+'</div>'
+t+='<div class=line>'+btn('Pogled mize','focusTable()')+btn('Ponastavi model','choose('+i+')')+'</div>'
+if(o.w>150)t+='<p style="color:#964611">Dolžina presega 150 cm.</p>'
+t+='<small>3D-približek. Dekor in podnožje sta ponazorjena. '+(m.series?'Preveri velikost in izvedbo pri trgovcu.':'')+'</small>'
+}else t+='<small>Izbira zamenja izbrano ali prvo mizo. Stoli ostanejo na mestu.</small>'
+return t+'</div>'}
+function lengthen(long){let o=s.items[selected],m=sets[o.preset];record();o.w=long?m.ext:m.w;refresh()}
+function focusTable(){let o=s.items[selected];view(0);cam.position.set(o.x+95,125,o.z+Math.max(200,o.w*1.6));orbit.target.set(o.x,42,o.z);orbit.update();draw()}
+function design(o){
+let {w,d,h,leg,c,mat,base}=o,H=h-(o.name.startsWith('Cantus')?3.6:3),u=Math.min(w,150)
+function strut(x,z,X,Z,b=6,p=6,color=leg){
+let a=new T.Vector3(x,1,z),v=new T.Vector3(X,H,Z).sub(a),m=mesh(new T.BoxGeometry(b,v.length(),p),x+v.x/2,1+v.y/2,z+v.z/2,color)
+m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())}
+for(let e of [-1,1]){
+if(base==='Dvojni steber'){B(0,0,0,u*.68,3,d*.58,leg);B(e*u*.135,3,0,u*.18,H-3,d*.41,leg,mat)}
+if(base==='Križ'){B(0,0,0,u*.64,4,d*.66,leg);strut(e*u*.24,e*6,-e*u*.24,e*6,16,11)}
+if(base==='Dvojni lok'){let x=e*u*.34;B(x,0,0,8,2,d*.83,leg);for(let f of [-1,1])strut(x,f*d*.39,x,f*d*.39,8,3)}
+if(base==='Dvojni X')for(let f of [-1,1])strut(e*u*.31+f*3.1,f*d*.37,e*u*.31+f*3.1,-f*d*.37,6,6)
+for(let f of [-1,1]){
+if(base==='Zvezda')strut(e*u*.33,f*d*.37,-e*u*.27,-f*d*.32,7,5)
+if(base==='Poševne')strut(e*u*.33,f*d*.32,e*u*.23,f*d*.24,5,5)
+if(base==='Les in kovina'){strut(e*30,f*26,e*10,f*10,8,6,'#b38450');strut(e*10,f*10,e*28,f*24,4,4)}
+if(base==='Stožčaste')mesh(new T.CylinderGeometry(4,2,H,18),e*29,H/2,f*29,leg,mat)
+}}
+;(o.type==='Pravokotna'?B:C)(0,H,0,w,h-H,d,c,mat)
+}
+
 function furniture(o,i){
 let {w,d,h,c,mat,leg}=o,g=sub(o.x,o.y,o.z,o.r);g.userData.i=i
 if(o.glb&&models.has(o.glb)){let a=models.get(o.glb).clone(),bb=new T.Box3().setFromObject(a),sz=bb.getSize(new T.Vector3()),ctr=bb.getCenter(new T.Vector3());let p=new T.Group();a.position.sub(new T.Vector3(ctr.x,bb.min.y,ctr.z));p.add(a);p.scale.set(w/sz.x,h/sz.y,d/sz.z);g.add(p);return}
 let ch=o.kind,H=ch?h*.52:h-4,base=ch?'Štiri noge':o.base
-if(base==='Sredinska'){C(0,0,0,w*.5,3,d*.62,leg);C(0,3,0,15,H-3,15,leg)}
+if(!ch&&types.indexOf(base)>2)return design(o);if(base==='Sredinska'){C(0,0,0,w*.5,3,d*.62,leg);C(0,3,0,15,H-3,15,leg)}
 else for(let u of [-1,1]){let x=u*w*.38
 if(base==='U-okvir')B(x,0,0,5,3,d*.82,leg)
 for(let v of [-1,1]){let l=ch?3.2:5;B(x,0,v*d*.37,l,H,l,leg,'Kovina')}}
@@ -7628,9 +7688,9 @@ function fields(rows){return rows.map(r=>field(...r)).join('')}
 function refresh(){
 $('tabs').innerHTML=['Pohištvo','Prostor','Kuhinja'].map((l,i)=>btn(l,'tab='+i+';refresh()',i===tab)).join('')
 let o=s.items[selected],html=''
-if(!tab){html='<h3>Jedilni komplet</h3><div class=line>'+btn('+ Miza','add(0)')+btn('+ Stol','add(1)')+btn('Kopija','add(2)')+'</div><select class=full onchange="selected=+this.value;refresh()">'+s.items.map((a,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+esc(a.name)+' · '+(i+1)+' / '+esc(a.type)+'</option>').join('')+'</select>'
-if(o)html+=field('name','Ime','text')+(o.glb?btn('Odstrani GLB','record();delete s.items[selected].glb;refresh()'):field('type','Oblika',o.kind?['Oblazinjen','Letvice','Naslonjala']:['Pravokotna','Ovalna','Okrogla'])+(o.kind?'':field('base','Podnožje',['Štiri noge','Sredinska','U-okvir'])))+'<h3>Mere in položaj · cm</h3>'+fields([['w',o.kind?'Širina':'Dolžina',null,10],['d',o.kind?'Globina':'Širina',null,10],['h','Višina',null,15],['x','X · z leve',null,-300],['z','Z · od kuhinje',null,-300],['y','Y · od tal',null,0],['r','Zasuk °',null,-360,360]])+(o.glb?'<p>Uvoženi model ohrani svoje materiale.</p>':fields([['mat','Material',mats],['c','Barva'],['leg','Ogrodje']]))+'<div class=line>'+(o.kind?btn('Za vse stole','applyAll()'):'')+btn('Odstrani','record();s.items.splice(selected,1);selected=0;refresh()')+'</div><hr><b>Model iz trgovine</b>'+field('url','Povezava','text')+'<p>Prilepi povezavo in vnesi mere. Shrani projekt in ga skupaj s povezavo pošlji v klepet za pripravo modela. Tu lahko uvoziš samostojno datoteko GLB brez stiskanja Draco.</p>'+btn('Uvozi GLB','modelFile.click()')
-}else if(tab===1)html='<h3>Stene · cm</h3>'+fields([['w','Kuhinjska stena',null,310],['d','Leva stena',null,200,900],['h','Strop',null,210],['a','Desni krak'],['b','Prečna stena',null,0],['entry','Vhod desno'],['low','Višina zidu'],['wall','Stene'],['floorMat','Tla',['Keramika',...mats]],['floor','Barva tal']])+'<h3>Dvokrilno okno</h3><small>Mere okna so ocenjene.</small>'+fields([['mid','Sredina od kuhinje'],['win','Širina'],['wh','Višina'],['sill','Parapet'],['frame','Okvir'],['cur','Zavese',['Brez','Kratke','Dolge']],['fabric','Blago'],['light','Svetloba ×',null,.1,3]])
+if(!tab){html=catalogue(o)+'<h3>Jedilni komplet</h3><div class=line>'+btn('+ Miza','add(0)')+btn('+ Stol','add(1)')+btn('Kopija','add(2)')+'</div><select class=full onchange="selected=+this.value;refresh()">'+s.items.map((a,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+esc(a.name)+' · '+(i+1)+' / '+esc(a.type)+'</option>').join('')+'</select>'
+if(o)html+=field('name','Ime','text')+(o.glb?btn('Odstrani GLB','record();delete s.items[selected].glb;refresh()'):field('type','Oblika',o.kind?['Oblazinjen','Letvice','Naslonjala']:['Pravokotna','Ovalna','Okrogla'])+(o.kind?'':field('base','Podnožje',types)))+'<h3>Mere in položaj · cm</h3>'+fields([['w',o.kind?'Širina':'Dolžina',null,10],['d',o.kind?'Globina':'Širina',null,10],['h','Višina',null,15],['x','X · z leve',null,-300],['z','Z · od kuhinje',null,-300],['y','Y · od tal',null,0],['r','Zasuk °',null,-360,360]])+(o.glb?'<p>Uvoženi model ohrani svoje materiale.</p>':fields([['mat','Material',mats],['c','Barva'],['leg','Ogrodje']]))+'<div class=line>'+(o.kind?btn('Za vse stole','applyAll()'):'')+btn('Odstrani','record();s.items.splice(selected,1);selected=0;refresh()')+'</div><hr><b>Model iz trgovine</b>'+field('url','Povezava','text')+'<p>Prilepi povezavo in vnesi mere. Shrani projekt in ga skupaj s povezavo pošlji v klepet za pripravo modela. Tu lahko uvoziš samostojno datoteko GLB brez stiskanja Draco.</p>'+btn('Uvozi GLB','modelFile.click()')
+}else if(tab===1)html='<h3>Stene · cm</h3>'+fields([['w','Kuhinjska stena',null,310],['d','Leva stena',null,200,900],['h','Strop',null,210],['a','Desni krak'],['b','Prečna stena',null,0],['entry','Vhod desno'],['low','Višina zidu'],['wall','Stene'],['floorMat','Tla',['Keramika',...mats.slice(1)]],['floor','Barva tal']])+'<h3>Dvokrilno okno</h3><small>Mere okna so ocenjene.</small>'+fields([['mid','Sredina od kuhinje'],['win','Širina'],['wh','Višina'],['sill','Parapet'],['frame','Okvir'],['cur','Zavese',['Brez','Kratke','Dolge']],['fabric','Blago'],['light','Svetloba ×',null,.1,3]])
 else html='<h3>Kuhinja Burger · cm</h3>'+fields([['height','Višina pulta',null,60,115],['depth','Globina pulta',null,52,80],['upper','Viseče od tal'],['end','Zgornji rob'],['front','Fronte'],['counter','Wild Oak'],['tile','Ploščice']])+'<p>Razpored elementov sledi načrtu. Širina zadnjega elementa se prilagaja steni. Wild Oak · Silk mat · inox. Ocenjena stranica talnih ploščic 33 cm, stenskih 8 cm.</p>'
 $('panel').innerHTML=html;build();resize()}
 function add(n){if(n===2&&!s.items[selected])return;record();let o=n===2?{...s.items[selected],z:s.items[selected].z+50}:n?chair():table();selected=s.items.push(o)-1;refresh()}
