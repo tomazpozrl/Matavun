@@ -7549,11 +7549,68 @@ const sets=[
 ['Aldo',160,90,1,0,'Chalet',200],['Zula',160,90,2,2,'Chalet',200],['Ikano',180,90,13,9],['Idis',180,90,5,4]
 ].map(([name,w,d,id,b,wood='Chalet',ext=0,h=76,leg='#292929'],i)=>({name,w,d,id,b,wood,ext,h,leg,shop:i<6?'Lesnina':'Prima',round:w===d,series:[1,2,4,5,6,7,10,11,13,16].includes(id)||i===11}))
 links[20]='https://www.xxxlesnina.si/p/cantus-jedilna-miza-barve-hrasta-000675009434'
+const specs=[
+['Dvojni steber',36,'#c5986c','#aa7c52'],['Dvojni steber',36,'#bd946e','#ad8057'],
+['Dvojni lok',36,'#d7c3a2'],['Dvojni lok',36,'#d7c3a2'],
+['Stožčaste',25,'#d3ae80','#bb9064'],['Hrastov stožec',24,'#91919b','#a67b52'],
+['Zvezda',22],['Vogalne z okvirjem',25,'#c59865','#bd915e'],['Poševne z okvirjem',25],['Razcepljene',36],
+['Širok steber',38,null,'#bf9369'],['Širok steber',38,null,'#bf9369'],
+['Štirinožnik',25],['Bela zvezda',25,null,'#e1dcd1'],['Povezani kraki',38],['Žična zanka',22],
+['Šest krakov',25,'#c6af8a'],['Poševni plošči',36],
+['Poševne z okvirjem',25],['Razcepljene',36],['Šest krakov',25,'#c6af8a'],['Poševni plošči',36]]
+const skus='0675009495 0675009434 0675022312 0675022320 2748013904 1125032801 NGP238216 NTR0121499 NTR80067 NGP238172 NGP235373 - NTR78511 NGP235377 NGP238347 NGP238188 NGP238224 NGP232170 NTR78847 NGP238178 NGP238229 NGP238211'.split(' ')
+links[21]='https://www.prima-namjestaj.hr/stol-na-razvlacenje-138-178-x90-cross.html'
+sets[11].id=21;sets[10].id=22;links[22]='https://www.prima-pohistvo.si/miza-cross.html'
+sets[20].id=4;sets[5].wood='Siva';sets[5].series=false
+sets.forEach((v,i)=>{let [base,mm,c,leg]=specs[i];if(!types.includes(base))types.push(base);Object.assign(v,{b:types.indexOf(base),mm,c:c||'#d9ad81',leg:leg||'#252427'})})
+function replica(o){
+let {w,d,h,leg,c,mat,base:b,preset:i}=o,t=Math.min(h/3,(o.mm||sets[i].mm)/10),H=h-t,u=Math.min(w,sets[i].w),v=d,wood='Wild Oak',sign=[-1,1]
+function beam(a,z,y,X,Z,Y,l,p,color=leg){
+let from=new T.Vector3(a,y,z),to=new T.Vector3(X,Y,Z),axis=to.clone().sub(from),mid=from.clone().lerp(to,.5)
+let m=mesh(new T.BoxGeometry(l,axis.length(),p),mid.x,mid.y,mid.z,color)
+m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize());return m}
+function grain(m){let uv=m.geometry.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getY(j),uv.getX(j));return m}
+function plank(x,y,z,W,A,D,col=leg){let m=B(x,y,z,W,A,D,col,wood);if(A>W)grain(m)}
+function rails(x,z,Y,r,l,col=leg){for(let e of sign){plank(0,Y,e*z,2*x,r,l,col);plank(e*x,Y,0,l,r,2*z,col)}}
+function wire(points){let path=new T.CurvePath(),q=points.map(a=>new T.Vector3(...a));for(let j=1;j<q.length;j++)path.add(new T.LineCurve3(q[j-1],q[j]));mesh(new T.TubeGeometry(path,100,1.14,10,false),0,0,0,leg)}
+if(b==='Dvojni steber'){plank(0,0,0,u*.64,3.6,d*.57);for(let e of sign)plank(e*u*.113,3.6,0,u*.085,H-3.6,d*.31);if(i===1)rails(u*.46,d*.44,H-6.5,6.5,2,c)}
+if(b==='Širok steber'){plank(0,0,0,u*.59,3.5,d*.57);plank(0,3.5,0,u*.43,H-3.5,d*.32);if(i===11)rails(w*.45,d*.41,H-5,5,2,c)}
+if(b==='Hrastov stožec')grain(mesh(new T.CylinderGeometry(d*.155,d*.245,H,64),0,H/2,0,leg,wood))
+if(b==='Vogalne z okvirjem'||b==='Poševne z okvirjem'){
+let A=b==='Vogalne z okvirjem',x=w/2-(A?3.5:9),z=d/2-(A?3.5:9),r=A?7:4.7
+rails(x,z,H-(A?9:7),A?9:7,2.4)
+for(let e of sign)for(let f of sign)if(A)plank(e*x,0,f*z,r,H,r);else beam(e*(x+5),f*(z+5),.3,e*x,f*z,H,r,r)}
+if(b==='Šest krakov')for(let a=0;a<6;a++){let x=Math.cos(a*Math.PI/3)*u*.27,z=Math.sin(a*Math.PI/3)*d*.45;beam(x,z,2,-x*.86,-z*.86,H-1,8,6)}
+if(b==='Zvezda'||b==='Bela zvezda')for(let e of sign)for(let f of sign){
+let white=b==='Bela zvezda',x=e*u*(white?.28:.30),z=f*d*(white?.28:.33)
+beam(x,z,1.4,-x*.86,-z*.86,H-1,white?3.6:5,white?2.8:2.5)}
+if(b==='Štirinožnik')for(let e of sign)for(let f of sign){let a=e*d*.28,z=f*d*.28;beam(a,z,1,a*.31,z*.31,H,4,4);beam(0,0,H*.57,a*.61,z*.61,H*.57,3.5,3.5)}
+if(b==='Povezani kraki')B(0,H*.61,0,u*.61,6,4,leg);if(b==='Povezani kraki')rails(w*.425,d*.41,H-5,5,2,c)
+for(let e of sign){
+if(b==='Dvojni lok'){let x=e*u*.308;B(x,0,0,10,1.2,d*.74,leg);for(let f of sign)B(x,0,f*d*.36,10,H,1.6,leg)}
+if(b==='Poševni plošči'){
+let x=e*u*.327,X=e*u*.085
+let geo=new T.BufferGeometry(),pts=[];for(let [xx,y,k] of [[x,0,.32],[X,H,.16]])for(let a of sign)for(let f of sign)pts.push(xx+a*3,y,f*k*d)
+geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex([0,2,1,1,2,3,4,5,6,5,7,6,0,1,4,1,5,4,2,6,3,3,6,7,0,4,2,2,4,6,1,3,5,3,7,5]);let flat=geo.toNonIndexed();flat.computeVertexNormals();let m=mesh(flat,0,0,0,leg);m.material.side=T.DoubleSide}
+if(b==='Žična zanka'){
+let x=e*u*.32;wire([[x*.65,H,-d*.20],[x,5,-d*.33],[x,1.3,-d*.30],[x*.57,1.3,0],[x,1.3,d*.30],[x,5,d*.33],[x*.65,H,d*.20]])}
+if(b==='Razcepljene')plank(0,H-4,e*d*.27,w*.78,4,2,c);if(b==='Razcepljene'||b==='Povezani kraki'){
+let dav=b==='Povezani kraki',x=e*u*.30,z=d*(dav?.025:.095),y=H*(dav?.65:.77)
+if(!dav)B(x,y-1,0,4,3,z*2,leg)
+for(let f of sign){beam(x*(dav?1.18:1.04),f*d*.33,1,x,f*z,y,4.4,4.4);beam(x,f*z,y,x,f*d*.31,H,4.4,4.4)}}
+if(b==='Stožčaste')for(let f of sign){let m=mesh(new T.CylinderGeometry(3.2,1.9,H+1,24),e*d*.253,H/2,f*d*.253,leg,wood);m.rotation.z=e*.095;m.rotation.x=-f*.095}
+}
+let top=o.type==='Pravokotna'?B:C
+if(i===5||i===2||i===3||i===4){top(0,H,0,w-2,t*.58,d-2,i===5?'#b18d68':i===4?c:leg,i===5?wood:'Mat');top(0,H+t*.58,0,w,t*.42,d,c,mat)}
+else top(0,H,0,w,t,d,c,mat)
+if(sets[i].ext&&o.type==='Pravokotna'){let dx=Math.max(0,(w-u)/2);for(let x of dx?[-dx,dx]:[0])B(x,h+.01,0,.12,.02,d,'#886749')}
+}
+
 function choose(i,long=false){
 if(i==='')return
 let m=sets[i],old=s.items[selected];record()
 if(!old||old.kind){selected=s.items.findIndex(o=>!o.kind);if(selected<0)selected=s.items.push(table())-1;old=s.items[selected]}
-s.items[selected]={...table(),x:old.x,y:old.y,z:old.z,r:old.r,name:m.name,w:long?m.ext:m.w,h:m.h,d:m.d,c:palette[m.wood],leg:m.leg,mat:'Wild Oak',type:m.round?'Okrogla':'Pravokotna',base:types[m.b],url:links[m.id],preset:+i}
+s.items[selected]={...table(),x:old.x,y:old.y,z:old.z,r:old.r,name:m.name,w:long?m.ext:m.w,h:m.h,d:m.d,c:m.c,mm:m.mm,leg:m.leg,mat:m.id===16?'Kamen':'Wild Oak',type:m.round?'Okrogla':'Pravokotna',base:types[m.b],url:links[m.id],preset:+i}
 tab=0;refresh()}
 function catalogue(o){
 let i=o?.preset,m=sets[i],t='<div class="catalog"><b>Izberi mizo</b><select class=full id=presets onchange="choose(this.value)"><option value="">Lesnina in Prima · '+sets.length+' različic</option>'
@@ -7562,14 +7619,15 @@ t+='<optgroup label="'+label+'">'
 sets.forEach((v,j)=>{if(fn(v))t+='<option value="'+j+'" '+(i===j?'selected':'')+'>'+v.name+' · '+(v.round?'Ø '+v.w:v.w+(v.ext?'–'+v.ext:'')+' × '+v.d)+'</option>'});t+='</optgroup>'}
 t+='</select>'
 if(m){
-t+='<div class=line>'+btn('‹','choose('+(i+sets.length-1)%sets.length+')')+'<b style="text-align:center">'+m.shop+' · '+m.name+'</b>'+btn('›','choose('+(i+1)%sets.length+')')+'</div><p>'+o.w+' × '+o.d+' × '+o.h+' cm · '+(o.c===palette[m.wood]?m.wood:'po meri')+'<br>'+o.base+' · <a target="_blank" rel="noopener noreferrer" href="'+links[m.id]+'">'+(m.id===19?'Prima HR':m.series?'Serija pri trgovcu':'Izdelek')+' ↗</a></p>'
+t+='<div class=line>'+btn('‹','choose('+(i+sets.length-1)%sets.length+')')+'<b style="text-align:center">'+m.shop+' · '+m.name+'</b>'+btn('›','choose('+(i+1)%sets.length+')')+'</div><p>'+o.w+' × '+o.d+' × '+o.h+' cm · '+(o.c===m.c?m.wood:'po meri')+'<br>'+o.base+' · <a target="_blank" rel="noopener noreferrer" href="'+links[m.id]+'">'+(m.id===19?'Prima HR':m.series?'Serija pri trgovcu':'Izdelek')+' ↗</a></p>'
 if(m.ext)t+='<div class=line>'+btn('Zloži · '+m.w,'lengthen(false)',o.w===m.w)+btn('Raztegni · '+m.ext,'lengthen(true)',o.w===m.ext)+'</div>'
-t+='<div class=line>'+btn('Pogled mize','focusTable()')+btn('Ponastavi model','choose('+i+')')+'</div>'
+t+='<div class=line>'+btn('Samo miza','solo()')+btn('V prostoru','focusTable()')+btn('Ponastavi model','choose('+i+')')+'</div>'
 if(o.w>150)t+='<p style="color:#964611">Dolžina presega 150 cm.</p>'
-t+='<small>3D-približek. Dekor in podnožje sta ponazorjena. '+(m.series?'Preveri velikost in izvedbo pri trgovcu.':'')+'</small>'
+t+=(o.base===specs[i][0]&&!o.glb?field('mm','Plošča (mm)',null,10,90):'')+'<small>'+ (skus[i]==='-'?'':skus[i]+' · ')+(i<6?'Podatek trgovca':'Ocena po fotografiji')+' '+m.mm+' mm. 3D-približek. '+(m.series?'Preveri velikost in izvedbo pri trgovcu.':'')+'</small>'
 }else t+='<small>Izbira zamenja izbrano ali prvo mizo. Stoli ostanejo na mestu.</small>'
 return t+'</div>'}
 function lengthen(long){let o=s.items[selected],m=sets[o.preset];record();o.w=long?m.ext:m.w;refresh()}
+function solo(){let o=s.items[selected];view(0);isolated=true;$('tip').textContent='Samo miza · zavrti z vlečenjem · za vrnitev izberi 3D';orbit.target.set(o.x,o.y+o.h/2,o.z);let delta=new T.Vector3(.58,.36,1).normalize().multiplyScalar(Math.max(o.w*1.35,o.d*1.55,175)/cam.zoom).applyAxisAngle(new T.Vector3(0,1,0),rad(o.r));cam.position.copy(orbit.target).add(delta);orbit.update();draw()}
 function focusTable(){let o=s.items[selected];view(0);cam.position.set(o.x+95,125,o.z+Math.max(200,o.w*1.6));orbit.target.set(o.x,42,o.z);orbit.update();draw()}
 function design(o){
 let {w,d,h,leg,c,mat,base}=o,H=h-(o.name.startsWith('Cantus')?3.6:3),u=Math.min(w,150)
@@ -7593,7 +7651,7 @@ if(base==='Stožčaste')mesh(new T.CylinderGeometry(4,2,H,18),e*29,H/2,f*29,leg,
 function furniture(o,i){
 let {w,d,h,c,mat,leg}=o,g=sub(o.x,o.y,o.z,o.r);g.userData.i=i
 if(o.glb&&models.has(o.glb)){let a=models.get(o.glb).clone(),bb=new T.Box3().setFromObject(a),sz=bb.getSize(new T.Vector3()),ctr=bb.getCenter(new T.Vector3());let p=new T.Group();a.position.sub(new T.Vector3(ctr.x,bb.min.y,ctr.z));p.add(a);p.scale.set(w/sz.x,h/sz.y,d/sz.z);g.add(p);return}
-let ch=o.kind,H=ch?h*.52:h-4,base=ch?'Štiri noge':o.base
+if(!o.kind&&sets[o.preset]&&o.base===specs[o.preset][0])return replica(o);let ch=o.kind,H=ch?h*.52:h-4,base=ch?'Štiri noge':o.base
 if(!ch&&types.indexOf(base)>2)return design(o);if(base==='Sredinska'){C(0,0,0,w*.5,3,d*.62,leg);C(0,3,0,15,H-3,15,leg)}
 else for(let u of [-1,1]){let x=u*w*.38
 if(base==='U-okvir')B(x,0,0,5,3,d*.82,leg)
@@ -7669,9 +7727,9 @@ tube([[16,9,11],[16,23,11],[13,30,15],[7,32,21],[1,28,26],[0,21,27]],1.35,'#9797
 tube([[18,7,11],[21,8,11],[21,15,12]],.65,steel)
 group=world
 s.items.forEach(furniture);draw();stats()}
-function draw(){let v=cam.position.clone().sub(orbit.target);walls.forEach(([g,i])=>g.visible=mode===1||!cut||mode===2||[-v.z,v.x,v.z,-v.x][i]<1);R.render(scene,mode===1?topcam:cam)}
+let isolated=false;function draw(){let v=cam.position.clone().sub(orbit.target);walls.forEach(([g,i])=>g.visible=mode===1||!cut||mode===2||[-v.z,v.x,v.z,-v.x][i]<1);for(let g of world.children){if(isolated)g.visible=g.userData.i===selected;else if(!walls.some(a=>a[0]===g))g.visible=true}R.render(scene,mode===1?topcam:cam)}
 orbit.addEventListener('change',draw)
-function view(n){mode=n;orbit.enabled=n!==1;let x=(s.w-s.b)/2,z=s.d/2;orbit.target.set(x,75,z);cam.position.set(x+255,525,z+535);cam.fov=42
+function view(n){$('tip').textContent='Vleci za zasuk · približaj s prstoma · tapni predmet za izbor';isolated=false;mode=n;orbit.enabled=n!==1;let x=(s.w-s.b)/2,z=s.d/2;orbit.target.set(x,75,z);cam.position.set(x+255,525,z+535);cam.fov=42
 if(n===3){cam.position.set(196,166,200);orbit.target.set(195,97,35);cam.fov=51}
 if(n===2){cam.position.set(s.w-s.b-s.entry/2,157,s.d-3);orbit.target.set(x,105,68);cam.fov=76}
 cam.updateProjectionMatrix();orbit.update();$('views').innerHTML=['3D','Tloris','Vhod','Pult'].map((l,i)=>btn(l,'view('+i+')',n===i)).join('')+btn('Prerez','cut=!cut;view(0)',cut&&n===0);resize()}
@@ -7680,19 +7738,19 @@ new ResizeObserver(resize).observe($('stage'))
 function record(){hist.push(JSON.stringify(s));if(hist.length>24)hist.shift()}
 function undo(){if(hist.length){s=JSON.parse(hist.pop());selected=0;refresh()}}
 const btn=(l,f,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+f+'">'+l+'</button>',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
-function edit(k,v){let a=tab?s:s.items[selected];record();a[k]=typeof a[k]==='number'?Number(v):v;if(!tab&&a.type==='Okrogla'){if(k==='d')a.w=a.d;else a.d=a.w}
+function edit(k,v){let a=tab?s:s.items[selected];record();a[k]=typeof a[k]==='number'?Number(v):v;if(!tab&&k==='base'&&a.preset!=null&&v!==specs[a.preset][0])delete a.preset;if(!tab&&a.type==='Okrogla'){if(k==='d')a.w=a.d;else a.d=a.w}
 if(s.mid<s.win/2||s.mid+s.win/2>s.d||s.sill+s.wh>s.h||s.w-s.b<=s.entry||s.a<=s.depth+58||s.a>=s.d||s.upper>=s.end||s.upper<=s.height||s.end>s.h){s=JSON.parse(hist.pop());alert('Preveri mere prostora, okna in omaric.')}refresh()}
 function field(k,l,opts=null,min=1,max=600){let a=tab?s:s.items[selected],v=a[k],ev=' onchange="if(this.checkValidity()) edit(\''+k+'\',this.value);else this.reportValidity()"'
 return '<label>'+l+(Array.isArray(opts)?'<select'+ev+'>'+opts.map((t,i)=>'<option value="'+(typeof v==='number'?i:t)+'" '+((typeof v==='number'?i:t)===v?'selected':'')+'>'+t+'</option>').join('')+'</select>':'<input '+(opts==='text'?'type=text':typeof v==='number'?'type=number step=any min='+min+' max='+max:'type=color')+' value="'+esc(v)+'"'+ev+'>')+'</label>'}
 function fields(rows){return rows.map(r=>field(...r)).join('')}
-function refresh(){
+function refresh(){if(isolated&&(tab||!s.items[selected]||s.items[selected].kind))view(0);
 $('tabs').innerHTML=['Pohištvo','Prostor','Kuhinja'].map((l,i)=>btn(l,'tab='+i+';refresh()',i===tab)).join('')
 let o=s.items[selected],html=''
 if(!tab){html=catalogue(o)+'<h3>Jedilni komplet</h3><div class=line>'+btn('+ Miza','add(0)')+btn('+ Stol','add(1)')+btn('Kopija','add(2)')+'</div><select class=full onchange="selected=+this.value;refresh()">'+s.items.map((a,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+esc(a.name)+' · '+(i+1)+' / '+esc(a.type)+'</option>').join('')+'</select>'
 if(o)html+=field('name','Ime','text')+(o.glb?btn('Odstrani GLB','record();delete s.items[selected].glb;refresh()'):field('type','Oblika',o.kind?['Oblazinjen','Letvice','Naslonjala']:['Pravokotna','Ovalna','Okrogla'])+(o.kind?'':field('base','Podnožje',types)))+'<h3>Mere in položaj · cm</h3>'+fields([['w',o.kind?'Širina':'Dolžina',null,10],['d',o.kind?'Globina':'Širina',null,10],['h','Višina',null,15],['x','X · z leve',null,-300],['z','Z · od kuhinje',null,-300],['y','Y · od tal',null,0],['r','Zasuk °',null,-360,360]])+(o.glb?'<p>Uvoženi model ohrani svoje materiale.</p>':fields([['mat','Material',mats],['c','Barva'],['leg','Ogrodje']]))+'<div class=line>'+(o.kind?btn('Za vse stole','applyAll()'):'')+btn('Odstrani','record();s.items.splice(selected,1);selected=0;refresh()')+'</div><hr><b>Model iz trgovine</b>'+field('url','Povezava','text')+'<p>Prilepi povezavo in vnesi mere. Shrani projekt in ga skupaj s povezavo pošlji v klepet za pripravo modela. Tu lahko uvoziš samostojno datoteko GLB brez stiskanja Draco.</p>'+btn('Uvozi GLB','modelFile.click()')
 }else if(tab===1)html='<h3>Stene · cm</h3>'+fields([['w','Kuhinjska stena',null,310],['d','Leva stena',null,200,900],['h','Strop',null,210],['a','Desni krak'],['b','Prečna stena',null,0],['entry','Vhod desno'],['low','Višina zidu'],['wall','Stene'],['floorMat','Tla',['Keramika',...mats.slice(1)]],['floor','Barva tal']])+'<h3>Dvokrilno okno</h3><small>Mere okna so ocenjene.</small>'+fields([['mid','Sredina od kuhinje'],['win','Širina'],['wh','Višina'],['sill','Parapet'],['frame','Okvir'],['cur','Zavese',['Brez','Kratke','Dolge']],['fabric','Blago'],['light','Svetloba ×',null,.1,3]])
 else html='<h3>Kuhinja Burger · cm</h3>'+fields([['height','Višina pulta',null,60,115],['depth','Globina pulta',null,52,80],['upper','Viseče od tal'],['end','Zgornji rob'],['front','Fronte'],['counter','Wild Oak'],['tile','Ploščice']])+'<p>Razpored elementov sledi načrtu. Širina zadnjega elementa se prilagaja steni. Wild Oak · Silk mat · inox. Ocenjena stranica talnih ploščic 33 cm, stenskih 8 cm.</p>'
-$('panel').innerHTML=html;build();resize()}
+$('panel').innerHTML=html;build();resize();if(isolated)solo()}
 function add(n){if(n===2&&!s.items[selected])return;record();let o=n===2?{...s.items[selected],z:s.items[selected].z+50}:n?chair():table();selected=s.items.push(o)-1;refresh()}
 function applyAll(){record();let a=s.items[selected];s.items.forEach((b,i)=>{if(b.kind)s.items[i]={...a,x:b.x,y:b.y,z:b.z,r:b.r}});refresh()}
 function stats(){let q=s.w-s.b,lines=['Jedilni del '+q.toFixed(1)+' × '+(s.d-s.a).toFixed(1)+' cm','Zid '+(q-s.entry).toFixed(1)+' cm · vhod '+s.entry+' cm']
@@ -7707,6 +7765,6 @@ R.domElement.onpointerup=R.domElement.onpointercancel=()=>{if(drag){drag=null;re
 function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='Jedilnica.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 async function model(v){if(models.has(v))return;if(!v.startsWith('data:'))throw Error();let buf=await(await fetch(v)).arrayBuffer(),mgr=new T.LoadingManager();mgr.setURLModifier(u=>{if(!/^(blob|data):/.test(u))throw Error();return u});let a=(await new GLTFLoader(mgr).parseAsync(buf,'')).scene;a.traverse(m=>{m.userData={external:true};m.castShadow=true});models.set(v,a)}
 $('modelFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader(),o=s.items[selected];r.onload=async()=>{try{await model(r.result);record();o.glb=r.result;refresh()}catch{alert('Modela ni mogoče prebrati. Uporabi samostojen GLB.')}};r.readAsDataURL(f);e.target.value=''}
-$('loadFile').onchange=async e=>{if(!e.target.files.length)return;try{let v=JSON.parse(await e.target.files[0].text());for(let k in s)if(typeof v[k]!==typeof s[k])throw Error();for(let o of v.items){if(![o.w,o.d,o.h,o.x,o.y,o.z,o.r].every(Number.isFinite))throw Error();if(o.glb)await model(o.glb)}record();s=v;selected=0;refresh();view(0)}catch{alert('Preveri datoteko projekta.')}e.target.value=''}
+$('loadFile').onchange=async e=>{if(!e.target.files.length)return;try{let v=JSON.parse(await e.target.files[0].text());for(let o of v.items){let m=sets[o.preset];if(m&&o.mm==null&&!o.glb)Object.assign(o,{mm:m.mm,base:types[m.b],leg:m.leg,c:m.c,mat:m.id===16?'Kamen':'Wild Oak'})}for(let k in s)if(typeof v[k]!==typeof s[k])throw Error();for(let o of v.items){if(![o.w,o.d,o.h,o.x,o.y,o.z,o.r].every(Number.isFinite))throw Error();if(o.glb)await model(o.glb)}record();s=v;selected=0;refresh();view(0)}catch{alert('Preveri datoteko projekta.')}e.target.value=''}
 view(0);refresh()
 </script>
