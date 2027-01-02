@@ -7483,18 +7483,49 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
 return GLTFLoader})();
 const T=THREE,$=id=>document.getElementById(id),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,1,5000),topcam=new T.OrthographicCamera(-250,250,250,-250,1,3000),orbit=new OrbitControls(cam,R.domElement),world=new T.Group(),sun=new T.DirectionalLight(0xfff6e8,2),hemi=new T.HemisphereLight(0xfffaff,0xd3c5b6,1.8)
 $('stage').prepend(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio));scene.background=new T.Color(0xebeae4);scene.add(world,sun,hemi);sun.position.set(-350,690,360);R.shadowMap.enabled=true;sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-600,right:600,top:600,bottom:-600,far:1800});sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0003;sun.shadow.normalBias=.7
-let s={w:367.7,d:400,h:252.5,a:147.9,b:114,entry:120,low:120,win:140,sill:90,wh:125,mid:200,cur:1,wall:'#f4f0e5',floor:'#d4b28b',frame:'#fcfaf1',fabric:'#d6c6ad',floorMat:'Hrast',front:'#e9e7dc',counter:'#bf925e',tile:'#d8c0aa',height:86.3,depth:61,upper:149.4,end:221.8,light:1,items:[]}
+let s={w:367.7,d:400,h:252.5,a:147.9,b:114,entry:120,low:120,win:140,sill:90,wh:125,mid:200,cur:1,wall:'#f4f0e5',floor:'#d8bda4',frame:'#fcfaf1',fabric:'#d6c6ad',floorMat:'Keramika',front:'#f2efe6',counter:'#bf894f',tile:'#d1c9ba',height:86.3,depth:61,upper:149.4,end:221.8,light:1,items:[]}
 const table=()=>({kind:0,name:'Miza',type:'Pravokotna',base:'Štiri noge',w:140,d:80,h:76,x:123,z:258,y:0,r:90,c:'#c3925c',leg:'#393935',mat:'Hrast',url:''}),chair=()=>({kind:1,name:'Stol',type:'Oblazinjen',w:44,d:49,h:84,x:60,z:220,y:0,r:90,c:'#59776a',leg:'#453b31',mat:'Tkanina',url:''})
 s.items=[table(),...[57,189].flatMap(x=>[222,294].map(z=>({...chair(),x,z,r:x===57?90:-90})))]
 const start=JSON.stringify(s),hist=[],models=new Map(),walls=[],mats=['Hrast','Oreh','Mat','Kovina','Tkanina','Kamen','Steklo']
 let selected=0,tab=0,mode=0,cut=true,group=world,cache={},drag=null
 const rad=x=>x*Math.PI/180
+const patterns={}
+function pattern(kind){
+if(patterns[kind])return patterns[kind]
+let oak=kind==='Wild Oak',steel=kind==='Inox',N=oak?1024:512,el=document.createElement('canvas');el.width=N;el.height=oak?384:N
+let ctx=el.getContext('2d'),im=ctx.createImageData(N,el.height),seed=25,rand=()=>((seed=seed*16807%2147483647)/2147483647),arr=Float32Array.from({length:65536},rand)
+function noise(x,y){let i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,f=(u,v)=>arr[(u&255)+256*(v&255)];return (1-b)*((1-a)*f(i,j)+a*f(i+1,j))+b*((1-a)*f(i,j+1)+a*f(i+1,j+1))-.5}
+for(let y=0;y<el.height;y++)for(let x=0;x<N;x++){
+let t=4*(y*N+x),v=0
+if(oak){
+let u=y+7*Math.sin(x*.009+y*.03)+9*noise(x/100,y/65),ring=0
+for(let [a,b] of [[180,70],[650,233],[825,315],[380,178]]){let r=Math.hypot((x-a)*.35,y-b);u+=18*Math.exp(-r*r/1100)*Math.sign(y-b);ring+=Math.exp(-r/13)*(36*Math.cos(r*1.6)-72)}
+v=216+ring+40*noise(x/140,y/55)+36*noise(x/65,u/6)+52*noise(x/24,u/1.6)+22*(rand()-.5)+16*Math.sin(u*2.7)+10*Math.sin(u*.32)
+}else if(steel)v=189+38*Math.sin(y*.016)+25*Math.sin(x*.021)+15*noise(x/200,y)+10*rand()
+else{v=229+18*(rand()-.5);for(let n=2;n<=128;n*=2)v+=noise(x/n,y/n)*16}
+im.data.set([v,v,v,255],t)}
+ctx.putImageData(im,0,0)
+if(oak){for(let i=0;i<14;i++){let x=rand()*N,y=rand()*384;ctx.fillStyle='#42251280';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+45,y+1.6);ctx.lineTo(x+100*rand()+55,y-1);ctx.fill()}}
+let m=new T.CanvasTexture(el);m.colorSpace=T.SRGBColorSpace;m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=4;return patterns[kind]=m}
+function tiled(x,z,W,L,side,color,k,vertical=false){
+let face=new T.PlaneGeometry(W,L),uv=face.attributes.uv
+for(let i=0;i<uv.count;i++){let X=x+uv.getX(i)*W,Z=z+(1-uv.getY(i))*L;uv.setXY(i,vertical?X/side:(X+Z)/Math.SQRT2/side,vertical?Z/side:(Z-X)/Math.SQRT2/side)}
+let key=k+color
+if(!cache[key]){
+let e=document.createElement('canvas');e.width=e.height=512;let c=e.getContext('2d');c.drawImage(pattern('stone').image,0,0)
+for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle='rgba(55,40,26,'+((i*3+j*5+i*j)%7*.012)+')';c.fillRect(i*128,j*128,128,128);c.strokeStyle=vertical?'#877e74':'#473a35';c.lineWidth=vertical?4:1.75;c.strokeRect(i*128,j*128,128,128)}
+let map=new T.CanvasTexture(e);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(.25,.25);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+cache[key]=new T.MeshStandardMaterial({color,map,roughness:.52})}
+let p=new T.Mesh(face,cache[key]);p.receiveShadow=true;group.add(p);if(vertical)p.position.set(x+W/2,z+L/2,1.3);else{p.rotation.x=-Math.PI/2;p.position.set(x+W/2,.05,z+L/2)}}
+function tube(points,r,c){return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),24,r,10,false),0,0,0,c,'Inox')}
+function pull(x,y,z,vertical=false){
+tube([-8,-6,0,6,8].map((t,i)=>[x+(vertical?0:t),y+(vertical?t:0),z+[0,2.1,3,2.1,0][i]]),.92,'#c7c8ca')}
 function tex(kind){
 let el=document.createElement('canvas');el.width=512;el.height=256;let ctx=el.getContext('2d'),seed=3,rand=()=>((seed=seed*16807%2147483647)/2147483647)
 ctx.fillStyle='white';ctx.fillRect(0,0,512,256)
 for(let i=0;i<1800;i++){let x=rand()*512,y=rand()*256;ctx.fillStyle='rgba(55,30,10,'+rand()*.15+')';if(kind==='Tkanina'||kind==='Kamen')ctx.fillRect(x,y,2,2);else ctx.fillRect(x,y,rand()*130,rand()*1.4)}
 let map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;return map}
-function material(c,k){let key=c+k;if(!cache[key])cache[key]=new T.MeshStandardMaterial({color:c,map:['Mat','Kovina','Steklo'].includes(k)?null:tex(k),roughness:k==='Kovina'?.28:.78,metalness:k==='Kovina'?.55:0,transparent:k==='Steklo',opacity:k==='Steklo'?.4:1});return cache[key]}
+function material(c,k){let key=c+k;if(!cache[key])cache[key]=new T.MeshStandardMaterial({color:c,map:['Wild Oak','Inox'].includes(k)?pattern(k):['Mat','Kovina','Steklo'].includes(k)?null:tex(k),roughness:k==='Kovina'?.28:.78,metalness:k==='Kovina'?.55:0,transparent:k==='Steklo',opacity:k==='Steklo'?.4:1});return cache[key]}
 function mesh(geo,x,y,z,c,k='Mat'){let o=new T.Mesh(geo,material(c,k));o.position.set(x,y,z);o.castShadow=k!=='Steklo';o.receiveShadow=true;group.add(o);return o}
 function B(x,y,z,w,h,d,c,k){return mesh(new T.BoxGeometry(w,h,d),x,y+h/2,z,c,k)}
 function C(x,y,z,w,h,d,c,k){let m=mesh(new T.CylinderGeometry(.5,.5,h,48),x,y+h/2,z,c,k);m.scale.set(w,1,d);return m}
@@ -7514,41 +7545,77 @@ if(soft){B(0,back,-d*.44,w,h-back,6,c,mat).rotation.x=-.09;if(o.type==='Naslonja
 else{for(let u=-2;u<=2;u++)B(u*w*.2,back,-d*.44,3,h-back,3,c,mat);B(0,h-8,-d*.44,w,8,4,c,mat)}
 }
 function build(){
-world.traverse(o=>{if(o.isMesh&&!o.userData.external)o.geometry.dispose()});world.clear();walls.length=0;Object.values(cache).forEach(m=>{m.map?.dispose();m.dispose()});cache={};group=world
+world.traverse(o=>{if(o.isMesh&&!o.userData.external)o.geometry.dispose()});world.clear();walls.length=0;Object.values(cache).forEach(m=>{if(!Object.values(patterns).includes(m.map))m.map?.dispose();m.dispose()});cache={};group=world
 let {w,d,h,a,b,entry,low,win,sill,wh,mid,wall,floor,frame,fabric,front,counter,tile,height:H,depth:D,upper:U,end:E}=s,q=w-b,A=mid-win/2,F=mid+win/2,metal='#858482',dark='#333739'
 sun.intensity=2*s.light;hemi.intensity=1.8*s.light
-for(let [z0,z1,W] of [[0,a,w],[a,d,q]]){let n=Math.ceil((z1-z0)/19),t=(z1-z0)/n;for(let i=0;i<n;i++)B(W/2,-4,z0+(i+.5)*t,W,4,t-.24,floor,s.floorMat)}
+for(let [z0,z1,W] of [[0,a,w],[a,d,q]]){if(s.floorMat==="Keramika"){tiled(0,z0,W,z1-z0,33,floor,"floor");continue}let n=Math.ceil((z1-z0)/19),t=(z1-z0)/n;for(let i=0;i<n;i++)B(W/2,-4,z0+(i+.5)*t,W,4,t-.24,floor,s.floorMat)}
 function wallgroup(side){walls.push([sub(0,0,0),side])}
 wallgroup(0);B(w/2,0,-5,w+20,h,10,wall)
 wallgroup(1);B(w+5,0,a/2,10,h,a,wall);B(q+5,0,(a+d)/2,10,h,d-a,wall)
 wallgroup(2);B(q+b/2,0,a+5,b+20,h,10,wall);group=world;B((q-entry)/2,0,d+5,q-entry,low,10,wall);B((q-entry)/2,low,d+5,q-entry+2,3,13,counter,'Hrast')
-wallgroup(3);B(-5,0,A/2,10,h,A,wall);B(-5,0,(F+d)/2,10,h,d-F,wall);B(-5,0,mid,10,sill,win,wall);B(-5,sill+wh,mid,10,h-sill-wh,win,wall)
+wallgroup(3);B(.7,0,d/2,1.4,8,d,"#b09272");B(-5,0,A/2,10,h,A,wall);B(-5,0,(F+d)/2,10,h,d-F,wall);B(-5,0,mid,10,sill,win,wall);B(-5,sill+wh,mid,10,h-sill-wh,win,wall)
 B(0,sill-3,mid,22,3,win+9,frame);B(-4,sill,mid,1,wh,win,'#a4cedd','Steklo')
 for(let z of [A+3,mid,F-3])B(0,sill,z,7,wh,6,frame)
 for(let y of [sill,sill+wh-6])B(0,y,mid,7,6,win,frame)
 if(s.cur){B(10,sill+wh+8,mid,3,3,win+36,metal);for(let u of [-1,1])for(let i=0;i<12;i++)C(10+2*(i%2),s.cur===1?sill-6:3,mid+u*(win/2+13-3*i),5,sill+wh+8-(s.cur===1?sill-6:3),5,fabric,'Tkanina')}
 group=world
-function run(L,lo,hi){
-B(L/2,0,D/2,L,10,D-8,'#aaa79e');B(L/2,10,D/2,L,H-14,D-4,front);B(L/2,H-4,D/2,L,4,D,counter,'Hrast')
-for(let i=0;i<L;i+=14)for(let y=H;y<U;y+=14)B(i+Math.min(14,L-i)/2,y,.6,Math.min(14,L-i)-.35,Math.min(14,U-y)-.35,1,tile)
+function run(L,lo,hi,side=false){
+let wood='Wild Oak',darkGap='#83796b'
+B(L/2,0,D/2,L,10,D-8,'#b3ada4');B(L/2,10,D/2-1,L,H-35,D-5,darkGap);B(L/2,H-25,D-3,L,21,1,darkGap)
+function slab(x,l,z=0,d=D){if(l>0){let obj=B(x+l/2,H-4,z+d/2,l,4,d,counter,wood),uv=obj.geometry.attributes.uv;for(let i=8;i<12;i++)uv.setXY(i,(x+l*uv.getX(i))/136,(D-z-d+d*uv.getY(i))/D)}}
+if(side)slab(0,L)
+else{slab(0,55);slab(115,50);slab(203,L-203);slab(165,38,0,13);slab(165,38,D-9,9)}
+B(L/2,H,2,L,3,2,counter,wood)
+tiled(0,H,L,U-H,8,tile,'walltile',true)
 let x=0
-for(let l of lo){let m=x+l/2;for(let j=0;j<3;j++){if(l!==40&&l!==50&&j)break;let t=l===40||l===50?(H-14)/3:H-14;B(m,10+t*j,D-1,l-.55,t-.55,2,front);B(m,10+t*(j+1)-6,D+1,Math.min(20,l*.6),1.2,2,metal,'Kovina')}x+=l}
-x=0;for(let l of hi){let m=x+l/2;B(m,U,16,l-.4,E-U,32,front);B(m,U+6,33,Math.min(20,l*.6),1,2,metal);if(l===45)B(m,U+10,32.2,l-8,E-U-15,1,'#474747');x+=l}
+for(let l of lo){let m=x+l/2,n=l===40?2:side&&l===50?3:1
+if(side||x!==55)for(let j=0;j<n;j++){let t=(H-14)/n;B(m,10+t*j,D-1.6,l-.38,t-.38,2,front);if(l>10&&l<64)pull(m,10+t*(j+1)-(l===15?14:6),D-.6,l===15)}
+x+=l}
+x=0;for(let l of hi){let m=x+l/2
+if(!side&&!x){B(m,U,2,l,E-U,3,counter,wood);for(let a of [1,l-1])B(a,U,16,2,E-U,32,counter,wood);for(let j=0;j<=3;j++)B(m,U+j*(E-U-2)/3,16,l,2,32,counter,wood)}
+else{B(m,U,15,l,E-U,30,darkGap);B(m,U+.12,31,l-.35,E-U-.24,2,front);if(l===45){B(m,U+6,32.1,l-14,E-U-12,.4,'#423e38');B(m,U+6.6,32.4,l-15.2,E-U-13.2,.3,'#151616')}
+if(l>10&&l<65)pull(x+([16.6,116.6].includes(x)||side&&x===0?l-4:4),U+13,32,true)}
+x+=l}
 }
 sub(66.1,0,0);run(w-66.1,[15,40,60,1.6,45,50,w-277.7],[16.6,40,60,45,45,30,w-302.7])
-sub(w,0,D,-90);run(a-D,[a-D-57.9,50,7.9],[a-D-40,40])
-group=world;B(33,0,30,66,E,60,front);B(33,80,60,65,.5,1,metal);B(59,88,61,1.4,26,2,metal)
-B(151.1,0,D/2,60,H+1,D+2,'#d7d4cb');B(151.1,16,D+1.5,53,49,2,dark);B(151.1,57,D+3,47,3,3,metal)
-for(let i=0;i<6;i++)C(129+i*9,71,D+3,4,3,4,dark).rotation.x=Math.PI/2
-for(let x of [137,165])for(let z of [16,44])C(x,H+1,z,21,1,21,dark)
-B(267,H,29,75,1,47,metal,'Kovina');B(251,H+1,29,39,.5,39,'#535f61');C(251,H,5,3,24,3,metal);B(251,H+22,13,3,3,18,metal)
+sub(w,0,D,-90);run(a-D,[a-D-57.9,50,7.9],[a-D-40,40],true)
+group=world;B(33,0,28,66,10,50,'#b3ada4');B(33,10,29,66,E-10,58,front)
+for(let [y,t] of [[10,H-10],[H,E-H]])B(36,y+.2,59,59.7,t-.4,2,front)
+pull(61,H-13,60,true);pull(61,H+13,60,true)
+const inox='#a5a4a7',black='#101117',glass='#1a1d21'
+sub(151.1,0,D)
+B(0,0,-D/2,59.9,H,D,inox,'Inox')
+B(0,H,-D/2,59.9,1,D,'#f3f4f3','Inox');B(0,H+1,-D/2,57,.2,D-3,'#101216')
+for(let x of [-14,14])for(let z of [-D*.26,-D*.74]){let ring=mesh(new T.TorusGeometry(x*z>0?10:8,.09,6,56),x,H+1.25,z,'#373a3d');ring.rotation.x=Math.PI/2}
+B(0,0,.7,58,7,2,'#d0ccc6');B(0,7,1,59,12,2,inox,'Inox')
+B(0,19,1,59,H-31,2,black);B(0,24,2.1,48,H-44,.3,glass)
+for(let y of [34,38,47])B(0,y,2.3,44,.16,.12,'#414246')
+for(let x of [-25,25])B(x,H-18,4,2,2,4,inox,'Inox')
+B(0,H-18,6,53,2,2,'#f1f1ef','Inox');B(0,H-12,1,59,12,2,inox,'Inox')
+B(0,H-9,2.2,24,6.6,.6,black)
+for(let x of [-9,9]){C(x,H-7.5,3.8,4,3,4,black).rotation.x=Math.PI/2;B(x,H-5,5.4,.15,.8,.2,'#ddddee')}
+for(let x of [-1,0,1])B(x,H-5,2.55,.55,.9,.15,'#b1daff')
+sub(250.1,H,0)
+let steel='#aaa9a4',bowl='#827d74'
+B(0,-18,32,38,.5,39,bowl,'Inox')
+for(let x of [-19,19])B(x,-18,32.5,.6,18.6,D-22,steel,'Inox')
+for(let z of [13,D-9])B(0,-18,z,38,18.6,.6,steel,'Inox')
+for(let z of [11.5,D-7.5])B(18,0,z,80,.8,3,steel,'Inox')
+B(-20.5,0,32.5,3,.8,D-22,steel,'Inox');B(38.5,0,32.5,39,.8,D-22,steel,'Inox')
+for(let i=0;i<9;i++)B(23+i*3.9,.8,32,1,.28,D-28,'#92908a','Inox')
+C(0,-17.4,32,9,.4,9,steel,'Inox');C(0,-17,32,5,.3,5,'#4e4941')
+C(16,.8,11,5,10,5,steel,'Inox')
+tube([[16,9,11],[16,23,11],[13,30,15],[7,32,21],[1,28,26],[0,21,27]],1.35,'#97979a')
+tube([[18,7,11],[21,8,11],[21,15,12]],.65,steel)
+group=world
 s.items.forEach(furniture);draw();stats()}
 function draw(){let v=cam.position.clone().sub(orbit.target);walls.forEach(([g,i])=>g.visible=mode===1||!cut||mode===2||[-v.z,v.x,v.z,-v.x][i]<1);R.render(scene,mode===1?topcam:cam)}
 orbit.addEventListener('change',draw)
 function view(n){mode=n;orbit.enabled=n!==1;let x=(s.w-s.b)/2,z=s.d/2;orbit.target.set(x,75,z);cam.position.set(x+255,525,z+535);cam.fov=42
+if(n===3){cam.position.set(196,166,200);orbit.target.set(195,97,35);cam.fov=51}
 if(n===2){cam.position.set(s.w-s.b-s.entry/2,157,s.d-3);orbit.target.set(x,105,68);cam.fov=76}
-cam.updateProjectionMatrix();orbit.update();$('views').innerHTML=['3D','Tloris','Vhod'].map((l,i)=>btn(l,'view('+i+')',n===i)).join('')+btn('Prerez','cut=!cut;view(0)',cut&&n===0);resize()}
-function resize(){let {clientWidth:w,clientHeight:h}=$('stage'),a=w/h;R.setSize(w,h,false);cam.aspect=a;cam.zoom=mode===2?Math.min(1,a*1.1):Math.min(.86,a*.99);cam.updateProjectionMatrix();let t=Math.max(s.d*1.35,s.w*1.18/a)/2;Object.assign(topcam,{left:-t*a,right:t*a,top:t,bottom:-t});topcam.position.set(s.w/2,1000,s.d/2);topcam.up.set(0,0,-1);topcam.lookAt(s.w/2,0,s.d/2);topcam.updateProjectionMatrix();draw()}
+cam.updateProjectionMatrix();orbit.update();$('views').innerHTML=['3D','Tloris','Vhod','Pult'].map((l,i)=>btn(l,'view('+i+')',n===i)).join('')+btn('Prerez','cut=!cut;view(0)',cut&&n===0);resize()}
+function resize(){let {clientWidth:w,clientHeight:h}=$('stage'),a=w/h;R.setSize(w,h,false);cam.aspect=a;cam.zoom=mode===3?Math.min(1,a*.82):mode===2?Math.min(1,a*1.1):Math.min(.86,a*.99);cam.updateProjectionMatrix();let t=Math.max(s.d*1.35,s.w*1.18/a)/2;Object.assign(topcam,{left:-t*a,right:t*a,top:t,bottom:-t});topcam.position.set(s.w/2,1000,s.d/2);topcam.up.set(0,0,-1);topcam.lookAt(s.w/2,0,s.d/2);topcam.updateProjectionMatrix();draw()}
 new ResizeObserver(resize).observe($('stage'))
 function record(){hist.push(JSON.stringify(s));if(hist.length>24)hist.shift()}
 function undo(){if(hist.length){s=JSON.parse(hist.pop());selected=0;refresh()}}
@@ -7563,8 +7630,8 @@ $('tabs').innerHTML=['Pohištvo','Prostor','Kuhinja'].map((l,i)=>btn(l,'tab='+i+
 let o=s.items[selected],html=''
 if(!tab){html='<h3>Jedilni komplet</h3><div class=line>'+btn('+ Miza','add(0)')+btn('+ Stol','add(1)')+btn('Kopija','add(2)')+'</div><select class=full onchange="selected=+this.value;refresh()">'+s.items.map((a,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+esc(a.name)+' · '+(i+1)+' / '+esc(a.type)+'</option>').join('')+'</select>'
 if(o)html+=field('name','Ime','text')+(o.glb?btn('Odstrani GLB','record();delete s.items[selected].glb;refresh()'):field('type','Oblika',o.kind?['Oblazinjen','Letvice','Naslonjala']:['Pravokotna','Ovalna','Okrogla'])+(o.kind?'':field('base','Podnožje',['Štiri noge','Sredinska','U-okvir'])))+'<h3>Mere in položaj · cm</h3>'+fields([['w',o.kind?'Širina':'Dolžina',null,10],['d',o.kind?'Globina':'Širina',null,10],['h','Višina',null,15],['x','X · z leve',null,-300],['z','Z · od kuhinje',null,-300],['y','Y · od tal',null,0],['r','Zasuk °',null,-360,360]])+(o.glb?'<p>Uvoženi model ohrani svoje materiale.</p>':fields([['mat','Material',mats],['c','Barva'],['leg','Ogrodje']]))+'<div class=line>'+(o.kind?btn('Za vse stole','applyAll()'):'')+btn('Odstrani','record();s.items.splice(selected,1);selected=0;refresh()')+'</div><hr><b>Model iz trgovine</b>'+field('url','Povezava','text')+'<p>Prilepi povezavo in vnesi mere. Shrani projekt in ga skupaj s povezavo pošlji v klepet za pripravo modela. Tu lahko uvoziš samostojno datoteko GLB brez stiskanja Draco.</p>'+btn('Uvozi GLB','modelFile.click()')
-}else if(tab===1)html='<h3>Stene · cm</h3>'+fields([['w','Kuhinjska stena',null,310],['d','Leva stena',null,200,900],['h','Strop',null,210],['a','Desni krak'],['b','Prečna stena',null,0],['entry','Vhod desno'],['low','Višina zidu'],['wall','Stene'],['floorMat','Tla',mats],['floor','Barva tal']])+'<h3>Dvokrilno okno</h3><small>Mere okna so ocenjene.</small>'+fields([['mid','Sredina od kuhinje'],['win','Širina'],['wh','Višina'],['sill','Parapet'],['frame','Okvir'],['cur','Zavese',['Brez','Kratke','Dolge']],['fabric','Blago'],['light','Svetloba ×',null,.1,3]])
-else html='<h3>Kuhinja Burger · cm</h3>'+fields([['height','Višina pulta',null,60,115],['depth','Globina pulta',null,52,80],['upper','Viseče od tal'],['end','Zgornji rob'],['front','Fronte'],['counter','Pult'],['tile','Ploščice']])+'<p>Razpored elementov sledi načrtu. Širina zadnjega elementa se prilagaja steni. Aparati in ročaji so poenostavljeni.</p>'
+}else if(tab===1)html='<h3>Stene · cm</h3>'+fields([['w','Kuhinjska stena',null,310],['d','Leva stena',null,200,900],['h','Strop',null,210],['a','Desni krak'],['b','Prečna stena',null,0],['entry','Vhod desno'],['low','Višina zidu'],['wall','Stene'],['floorMat','Tla',['Keramika',...mats]],['floor','Barva tal']])+'<h3>Dvokrilno okno</h3><small>Mere okna so ocenjene.</small>'+fields([['mid','Sredina od kuhinje'],['win','Širina'],['wh','Višina'],['sill','Parapet'],['frame','Okvir'],['cur','Zavese',['Brez','Kratke','Dolge']],['fabric','Blago'],['light','Svetloba ×',null,.1,3]])
+else html='<h3>Kuhinja Burger · cm</h3>'+fields([['height','Višina pulta',null,60,115],['depth','Globina pulta',null,52,80],['upper','Viseče od tal'],['end','Zgornji rob'],['front','Fronte'],['counter','Wild Oak'],['tile','Ploščice']])+'<p>Razpored elementov sledi načrtu. Širina zadnjega elementa se prilagaja steni. Wild Oak · Silk mat · inox. Ocenjena stranica talnih ploščic 33 cm, stenskih 8 cm.</p>'
 $('panel').innerHTML=html;build();resize()}
 function add(n){if(n===2&&!s.items[selected])return;record();let o=n===2?{...s.items[selected],z:s.items[selected].z+50}:n?chair():table();selected=s.items.push(o)-1;refresh()}
 function applyAll(){record();let a=s.items[selected];s.items.forEach((b,i)=>{if(b.kind)s.items[i]={...a,x:b.x,y:b.y,z:b.z,r:b.r}});refresh()}
